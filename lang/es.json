@@ -688,5 +688,12 @@
     "Never": "Nunca",
     "Revoke": "Revocar",
     "No tokens yet.": "Aún no hay tokens.",
-    "Example": "Ejemplo"
+    "Example": "Ejemplo",
+    "Authorize access": "Autorizar acceso",
+    ":client wants to search and read your context bases.": ":client quiere buscar y leer tus bases de contexto.",
+    "It will be redirected to :host. It cannot edit or delete anything.": "Serás redirigido a :host. La app no puede editar ni borrar nada.",
+    "Signed in as :email": "Conectado como :email",
+    "Allow": "Permitir",
+    "Deny": "Denegar",
+    "Invalid authorization request.": "Solicitud de autorización no válida."
 }

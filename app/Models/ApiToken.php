@@ -17,11 +17,14 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $token_hash
  * @property Carbon|null $last_used_at
+ * @property string|null $oauth_client_id
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $refresh_expires_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'name', 'token_hash', 'last_used_at'])]
-#[Hidden(['token_hash'])]
+#[Fillable(['user_id', 'name', 'token_hash', 'last_used_at', 'oauth_client_id', 'expires_at', 'refresh_hash', 'refresh_expires_at'])]
+#[Hidden(['token_hash', 'refresh_hash'])]
 class ApiToken extends Model
 {
     public const PREFIX = 'oc_';
@@ -31,7 +34,11 @@ class ApiToken extends Model
      */
     protected function casts(): array
     {
-        return ['last_used_at' => 'datetime'];
+        return [
+            'last_used_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'refresh_expires_at' => 'datetime',
+        ];
     }
 
     /**

@@ -23,8 +23,14 @@ class AuthenticateApiToken
             ? ApiToken::query()->with('user')->where('token_hash', ApiToken::hash($plain))->first()
             : null;
 
-        if ($token === null || $token->user === null) {
-            return response()->json(['message' => 'Invalid or missing API token.'], 401, ['WWW-Authenticate' => 'Bearer']);
+        $expired = $token !== null && $token->expires_at !== null && $token->expires_at->isPast();
+
+        if ($token === null || $token->user === null || $expired) {
+            // MCP clients read resource_metadata to discover the OAuth server (RFC 9728).
+            $challenge = 'Bearer resource_metadata="'.rtrim((string) config('app.url'), '/').'/.well-known/oauth-protected-resource"'
+                .($plain !== null && $plain !== '' ? ', error="invalid_token"' : '');
+
+            return response()->json(['message' => 'Invalid or missing API token.'], 401, ['WWW-Authenticate' => $challenge]);
         }
 
         if ($token->last_used_at === null || $token->last_used_at->lt(now()->subMinute())) {

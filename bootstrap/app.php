@@ -15,6 +15,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\ExceptionResponse;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            Route::middleware('api')->group(base_path('routes/oauth.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['api.token' => AuthenticateApiToken::class]);

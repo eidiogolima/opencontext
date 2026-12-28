@@ -62,3 +62,7 @@ claude mcp add --transport http opencontext https://SEU_DOMINIO/api/mcp \
 ```
 
 Cursor, Claude Desktop e outros clientes: use a URL acima e o cabeçalho `Authorization`.
+
+### OAuth (padrão MCP)
+
+Clientes que suportam OAuth (Claude, ChatGPT, Cursor, etc.) só precisam da URL `https://SEU_DOMINIO/api/mcp`, sem token. Eles descobrem o servidor de autorização por `/.well-known/oauth-protected-resource`, se registram sozinhos (`POST /oauth/register`), abrem a tela de consentimento do OpenContext (`/oauth/authorize`, com login e PKCE S256) e trocam o código por tokens em `POST /oauth/token`. O token de acesso dura 1 hora e é renovado com o refresh token (60 dias, com rotação). Tokens OAuth aparecem em Configurações → Tokens de API e podem ser revogados ali. O token manual (`oc_...`) continua funcionando.
