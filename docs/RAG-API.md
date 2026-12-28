@@ -49,3 +49,16 @@ Produção roda em **PostgreSQL com pgvector** (`DB_CONNECTION=pgsql`, imagem `p
 ## Limites
 
 PDFs escaneados (sem texto), docx, xlsx, pptx e imagens não são indexados ainda.
+
+## Servidor MCP
+
+O OpenContext expõe um servidor MCP (Streamable HTTP) em `https://SEU_DOMINIO/api/mcp`, com o mesmo token Bearer. Ferramentas: `search_context`, `list_bases`, `list_documents` e `read_document`.
+
+Claude Code:
+
+```bash
+claude mcp add --transport http opencontext https://SEU_DOMINIO/api/mcp \
+  --header "Authorization: Bearer oc_..."
+```
+
+Cursor, Claude Desktop e outros clientes: use a URL acima e o cabeçalho `Authorization`.

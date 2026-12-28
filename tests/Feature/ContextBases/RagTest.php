@@ -103,3 +103,23 @@ test('users can create and revoke API tokens', function () {
 
     expect(ApiToken::query()->count())->toBe(0);
 });
+
+test('the MCP endpoint lists tools and searches with a token', function () {
+    $user = User::factory()->create();
+    $base = ContextBase::factory()->create(['user_id' => $user->id]);
+    app(IndexContextNodeAction::class)->handle(ragPage($base, 'Handbook', [['type' => 'paragraph', 'text' => 'Vacation requests need two weeks notice.']]));
+    [, $plain] = ApiToken::issue($user, 'mcp');
+
+    $this->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])->assertUnauthorized();
+
+    $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => ['protocolVersion' => '2025-03-26']])
+        ->assertOk()->assertJsonPath('result.serverInfo.name', 'OpenContext');
+
+    $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list'])
+        ->assertOk()->assertJsonCount(4, 'result.tools');
+
+    $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call', 'params' => ['name' => 'search_context', 'arguments' => ['query' => 'vacation notice']]])
+        ->assertOk()->assertJsonPath('result.isError', false);
+
+    $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'])->assertStatus(202);
+});
