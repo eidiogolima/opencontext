@@ -47,9 +47,10 @@ echo "→ Rodando migrations..."
 php /var/www/html/artisan migrate --force --no-interaction
 
 # ── Admin inicial (opcional): defina ADMIN_EMAIL e ADMIN_PASSWORD ────────────
+# Para redefinir a senha de um admin existente, defina ADMIN_RESET_PASSWORD=1 por um deploy e depois remova.
 if [ -n "$ADMIN_EMAIL" ]; then
     echo "→ Garantindo usuário admin..."
-    php /var/www/html/artisan users:create-admin "$ADMIN_EMAIL" ${ADMIN_PASSWORD:+--password="$ADMIN_PASSWORD"} --no-interaction || true
+    php /var/www/html/artisan users:create-admin "$ADMIN_EMAIL" ${ADMIN_PASSWORD:+--password="$ADMIN_PASSWORD"} ${ADMIN_RESET_PASSWORD:+--reset-password} --no-interaction || true
 fi
 
 # ── Cache de config, rotas e views ────────────────────────────────────────────
