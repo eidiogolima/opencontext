@@ -2,8 +2,8 @@
 @section('title', __('Authorize access'))
 @section('content')
     <h1>{{ __('Authorize access') }}</h1>
-    <p>{!! __(':client wants to search and read your context bases.', ['client' => '<strong>'.e($client->name).'</strong>']) !!}</p>
-    <p class="muted">{{ __('It will be redirected to :host. It cannot edit or delete anything.', ['host' => $host]) }}</p>
+    <p>{!! __(':client wants to read and change your context bases.', ['client' => '<strong>'.e($client->name).'</strong>']) !!}</p>
+    <p class="muted">{{ __('You will be redirected to :host. It will be able to create, edit and delete bases, folders, pages and files.', ['host' => $host]) }}</p>
     <p class="muted">{{ __('Signed in as :email', ['email' => $email]) }}</p>
     <form method="POST" action="{{ route('oauth.authorize.decision') }}">
         @csrf

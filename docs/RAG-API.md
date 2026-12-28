@@ -52,7 +52,7 @@ PDFs escaneados (sem texto), docx, xlsx, pptx e imagens não são indexados aind
 
 ## Servidor MCP
 
-O OpenContext expõe um servidor MCP (Streamable HTTP) em `https://SEU_DOMINIO/api/mcp`, com o mesmo token Bearer. Ferramentas: `search_context`, `list_bases`, `list_documents` e `read_document`.
+O OpenContext expõe um servidor MCP (Streamable HTTP) em `https://SEU_DOMINIO/api/mcp`, com o mesmo token Bearer. Ferramentas de leitura: `search_context`, `list_bases`, `list_documents`, `list_tree` e `read_document`. Ferramentas de escrita (tudo o que um usuário faz no app, sempre só nas bases do dono do token): `create_base`, `update_base`, `delete_base`, `create_folder`, `create_page`, `update_page`, `append_to_page`, `rename_node`, `delete_node`, `upload_file` e `reindex`. O conteúdo de páginas é enviado em Markdown (títulos, listas, tarefas, citação, código, divisor, **negrito**, *itálico*). As ferramentas de exclusão são marcadas com `destructiveHint`. Atenção: um token (manual ou OAuth) agora pode alterar e apagar dados; revogue em Configurações → Tokens de API.
 
 Claude Code:
 

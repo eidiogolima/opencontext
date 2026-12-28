@@ -28,7 +28,7 @@ class OAuthController extends Controller
 
     private const CODE_TTL_MINUTES = 10;
 
-    private const SCOPE = 'context:read';
+    private const SCOPE = 'context:read context:write';
 
     public function protectedResource(): JsonResponse
     {
@@ -36,7 +36,7 @@ class OAuthController extends Controller
             'resource' => $this->base().'/api/mcp',
             'authorization_servers' => [$this->base()],
             'bearer_methods_supported' => ['header'],
-            'scopes_supported' => [self::SCOPE],
+            'scopes_supported' => explode(' ', self::SCOPE),
             'resource_name' => 'OpenContext',
         ]);
     }
@@ -52,7 +52,7 @@ class OAuthController extends Controller
             'grant_types_supported' => ['authorization_code', 'refresh_token'],
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['none'],
-            'scopes_supported' => [self::SCOPE],
+            'scopes_supported' => explode(' ', self::SCOPE),
         ]);
     }
 

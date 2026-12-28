@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\Rag\SearchContextAction;
 use App\Enums\ContextNodeType;
+use App\Http\Controllers\Api\Concerns\McpWriteTools;
 use App\Http\Controllers\Controller;
 use App\Models\ContextBase;
 use App\Models\ContextNode;
@@ -23,6 +24,8 @@ use Throwable;
  */
 class McpController extends Controller
 {
+    use McpWriteTools;
+
     private const PROTOCOL_VERSION = '2025-03-26';
 
     private const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -85,7 +88,7 @@ class McpController extends Controller
             return match ($method) {
                 'initialize' => $this->result($id, $this->initialize($params)),
                 'ping' => $this->result($id, (object) []),
-                'tools/list' => $this->result($id, ['tools' => $this->tools()]),
+                'tools/list' => $this->result($id, ['tools' => array_merge($this->tools(), $this->writeTools())]),
                 'tools/call' => $this->result($id, $this->callTool($user, $params)),
                 'resources/list' => $this->result($id, ['resources' => []]),
                 'prompts/list' => $this->result($id, ['prompts' => []]),
@@ -110,7 +113,7 @@ class McpController extends Controller
             'protocolVersion' => in_array($requested, self::SUPPORTED_VERSIONS, true) ? $requested : self::PROTOCOL_VERSION,
             'capabilities' => ['tools' => ['listChanged' => false]],
             'serverInfo' => ['name' => 'OpenContext', 'version' => '1.0.0'],
-            'instructions' => 'Search the user\'s context bases with search_context, then read full documents with read_document when a passage is not enough. Cite the document name.',
+            'instructions' => 'Search the user\'s context bases with search_context, then read full documents with read_document when a passage is not enough. Cite the document name. You can also manage everything the user can in the app: create, rename and delete bases, folders, pages and files, and edit page content in Markdown. Read a page before replacing it, and only delete when the user asked for it.',
         ];
     }
 
@@ -154,7 +157,7 @@ class McpController extends Controller
             ],
             [
                 'name' => 'read_document',
-                'description' => 'Read the indexed text of one document, in order.',
+                'description' => 'Read the text of one document, in order. Pages are read from their current content.',
                 'inputSchema' => [
                     'type' => 'object',
                     'properties' => ['document_id' => ['type' => 'integer']],
@@ -179,7 +182,7 @@ class McpController extends Controller
             'list_bases' => $this->listBasesTool($user),
             'list_documents' => $this->listDocumentsTool($user, $args),
             'read_document' => $this->readDocumentTool($user, $args),
-            default => $this->toolError("Unknown tool: {$name}"),
+            default => $this->callWriteTool($user, $name, $args) ?? $this->toolError("Unknown tool: {$name}"),
         };
     }
 
@@ -275,7 +278,7 @@ class McpController extends Controller
             return $this->toolError('Document not found.');
         }
 
-        $text = $node->chunks()->orderBy('position')->pluck('content')->implode("\n\n");
+        $text = $node->type === ContextNodeType::Page ? $this->pageAsMarkdown($node) : $node->chunks()->orderBy('position')->pluck('content')->implode("\n\n");
 
         if ($text === '') {
             return $this->toolError('This document has no indexed text yet.');

@@ -116,7 +116,7 @@ test('the MCP endpoint lists tools and searches with a token', function () {
         ->assertOk()->assertJsonPath('result.serverInfo.name', 'OpenContext');
 
     $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list'])
-        ->assertOk()->assertJsonCount(4, 'result.tools');
+        ->assertOk()->assertJsonCount(16, 'result.tools');
 
     $this->withToken($plain)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call', 'params' => ['name' => 'search_context', 'arguments' => ['query' => 'vacation notice']]])
         ->assertOk()->assertJsonPath('result.isError', false);
