@@ -59,7 +59,7 @@ const highlights = [
                 :href="home()"
                 class="relative flex items-center gap-2 text-lg font-semibold"
             >
-                <AppLogoIcon class="size-8 fill-current text-white" />
+                <AppLogoIcon class="size-8" />
                 {{ appName }}
             </Link>
 
@@ -116,7 +116,7 @@ const highlights = [
                     :href="home()"
                     class="flex items-center gap-2 font-semibold lg:hidden"
                 >
-                    <AppLogoIcon class="size-7 fill-current" />
+                    <AppLogoIcon class="size-7" />
                     {{ appName }}
                 </Link>
                 <div class="ml-auto flex items-center gap-2">

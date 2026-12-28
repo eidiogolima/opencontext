@@ -221,11 +221,7 @@ const frequentlyAskedQuestions = [
             class="sticky top-3 z-50 mx-auto mt-3 flex h-14 w-[min(96%,76rem)] items-center justify-between gap-4 rounded-full border border-white/10 bg-[#262628]/90 pr-2 pl-4 shadow-lg shadow-black/20 backdrop-blur-xl"
         >
             <Link :href="home()" class="flex items-center gap-2 font-semibold">
-                <span
-                    class="flex size-7 items-center justify-center rounded-lg bg-[#d6adf2] text-[#1a1a1a]"
-                >
-                    <AppLogoIcon class="size-4 fill-current" />
-                </span>
+                <AppLogoIcon class="size-8" />
                 {{ appName }}
             </Link>
 
@@ -305,11 +301,9 @@ const frequentlyAskedQuestions = [
                         style="--landing-delay: 100ms"
                     >
                         {{ trans('Give every AI agent the') }}
-                        <span
-                            class="mx-1 inline-flex size-[0.85em] translate-y-[0.12em] items-center justify-center rounded-[22%] bg-[#d6adf2] align-baseline text-[#1a1a1a]"
-                        >
-                            <AppLogoIcon class="size-[55%] fill-current" />
-                        </span>
+                        <AppLogoIcon
+                            class="mx-1 inline-block size-[0.85em] translate-y-[0.12em] align-baseline"
+                        />
                         {{ trans('context it needs') }}
                     </h1>
 
@@ -413,11 +407,7 @@ const frequentlyAskedQuestions = [
                                         class="landing-flow absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent to-[#d6adf2]"
                                     />
                                 </div>
-                                <div
-                                    class="landing-glow flex size-20 items-center justify-center rounded-[1.6rem] bg-[#d6adf2] text-[#1a1a1a] shadow-xl"
-                                >
-                                    <AppLogoIcon class="size-10 fill-current" />
-                                </div>
+                                <AppLogoIcon class="landing-glow size-20 rounded-[1.6rem] shadow-xl" />
                                 <div
                                     class="relative hidden h-12 w-px overflow-hidden bg-white/10 md:block"
                                 >
@@ -772,11 +762,7 @@ const frequentlyAskedQuestions = [
                             :href="home()"
                             class="flex w-fit items-center gap-2 font-semibold"
                         >
-                            <span
-                                class="flex size-7 items-center justify-center rounded-lg bg-[#d6adf2] text-[#1a1a1a]"
-                            >
-                                <AppLogoIcon class="size-4 fill-current" />
-                            </span>
+                            <AppLogoIcon class="size-8" />
                             {{ appName }}
                         </Link>
                         <p class="max-w-xs text-sm text-[#96969b]">
