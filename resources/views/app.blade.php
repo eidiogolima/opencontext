@@ -33,7 +33,24 @@
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+        <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta name="theme-color" content="#1a1a1a">
+
+        <meta name="description" content="Shared memory for AI agents.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name', 'OpenContext') }}">
+        <meta property="og:title" content="{{ config('app.name', 'OpenContext') }}">
+        <meta property="og:description" content="Shared memory for AI agents.">
+        <meta property="og:image" content="{{ url('/og-image.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ config('app.name', 'OpenContext') }}">
+        <meta name="twitter:description" content="Shared memory for AI agents.">
+        <meta name="twitter:image" content="{{ url('/og-image.png') }}">
 
         @fonts
 
