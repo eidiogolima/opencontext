@@ -37,8 +37,8 @@ const canAccessAdminPanel = page.props.auth.can.accessAdminPanel;
 <template>
     <Sidebar
         collapsible="icon"
-        variant="inset"
-        class="[&_[data-sidebar=sidebar]]:bg-gradient-to-b [&_[data-sidebar=sidebar]]:from-violet-500/[0.04] [&_[data-sidebar=sidebar]]:to-transparent"
+        variant="floating"
+        class="[&_[data-sidebar=sidebar]]:bg-gradient-to-b [&_[data-sidebar=sidebar]]:from-[#d6adf2]/[0.06] [&_[data-sidebar=sidebar]]:to-transparent"
     >
         <SidebarHeader>
             <SidebarMenu>
