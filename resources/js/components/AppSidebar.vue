@@ -43,7 +43,11 @@ const canAccessAdminPanel = page.props.auth.can.accessAdminPanel;
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child>
+                    <SidebarMenuButton
+                        size="lg"
+                        as-child
+                        class="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+                    >
                         <Link :href="dashboard()">
                             <AppLogo />
                         </Link>
