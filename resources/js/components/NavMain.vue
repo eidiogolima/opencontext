@@ -21,7 +21,7 @@ const { isCurrentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <SidebarGroup class="px-3 py-1">
+    <SidebarGroup class="px-3 py-1 group-data-[collapsible=icon]:px-2">
         <SidebarGroupLabel
             class="px-4 font-mono text-[11px] font-bold tracking-wider text-sidebar-foreground/50 uppercase"
         >
