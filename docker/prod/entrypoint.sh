@@ -2,7 +2,7 @@
 set -e
 
 echo "──────────────────────────────────────────"
-echo "  Ranklio — iniciando container"
+echo "  OpenContext — iniciando container"
 echo "──────────────────────────────────────────"
 
 # ── Validação de variáveis obrigatórias ───────────────────────────────────────
@@ -45,6 +45,12 @@ chmod -R 775 \
 # ── Migrations ────────────────────────────────────────────────────────────────
 echo "→ Rodando migrations..."
 php /var/www/html/artisan migrate --force --no-interaction
+
+# ── Admin inicial (opcional): defina ADMIN_EMAIL e ADMIN_PASSWORD ────────────
+if [ -n "$ADMIN_EMAIL" ]; then
+    echo "→ Garantindo usuário admin..."
+    php /var/www/html/artisan users:create-admin "$ADMIN_EMAIL" ${ADMIN_PASSWORD:+--password="$ADMIN_PASSWORD"} --no-interaction || true
+fi
 
 # ── Cache de config, rotas e views ────────────────────────────────────────────
 echo "→ Gerando caches de produção..."
