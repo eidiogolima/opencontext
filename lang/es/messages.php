@@ -28,6 +28,12 @@ return [
         'updated' => 'Base de contexto actualizada.',
         'deleted' => 'Base de contexto eliminada.',
     ],
+    'context_node' => [
+        'folder_created' => 'Carpeta creada.',
+        'uploaded' => ':count archivo subido.|:count archivos subidos.',
+        'renamed' => 'Elemento renombrado.',
+        'deleted' => 'Elemento eliminado.',
+    ],
     'team' => [
         'personal_name' => 'Equipo de :name',
         'created' => 'Equipo creado.',

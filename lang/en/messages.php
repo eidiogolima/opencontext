@@ -28,6 +28,12 @@ return [
         'updated' => 'Context base updated.',
         'deleted' => 'Context base deleted.',
     ],
+    'context_node' => [
+        'folder_created' => 'Folder created.',
+        'uploaded' => ':count file uploaded.|:count files uploaded.',
+        'renamed' => 'Item renamed.',
+        'deleted' => 'Item deleted.',
+    ],
     'team' => [
         'personal_name' => ":name's Team",
         'created' => 'Team created.',
