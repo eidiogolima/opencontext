@@ -21,7 +21,10 @@ class SetLocale
     {
         $cookieLocale = $request->cookie(RememberLocaleAction::COOKIE_NAME);
 
-        app()->setLocale($this->resolveLocale->handle(is_string($cookieLocale) ? $cookieLocale : null)->value);
+        app()->setLocale($this->resolveLocale->handle(
+            is_string($cookieLocale) ? $cookieLocale : null,
+            $request->getLanguages(),
+        )->value);
 
         return $next($request);
     }

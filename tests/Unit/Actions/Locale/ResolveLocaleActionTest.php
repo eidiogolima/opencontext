@@ -27,3 +27,16 @@ it('falls back to english when the configured locale is not supported', function
 
     expect(app(ResolveLocaleAction::class)->handle(null))->toBe(SupportedLocale::English);
 });
+
+it('detects the locale from the browser languages', function (array $languages, SupportedLocale $expected) {
+    expect(app(ResolveLocaleAction::class)->handle(null, $languages))->toBe($expected);
+})->with([
+    [['pt_BR', 'en'], SupportedLocale::BrazilianPortuguese],
+    [['pt', 'en'], SupportedLocale::BrazilianPortuguese],
+    [['es_AR'], SupportedLocale::Spanish],
+    [['fr', 'en_US'], SupportedLocale::English],
+]);
+
+it('prefers the saved locale over the browser languages', function () {
+    expect(app(ResolveLocaleAction::class)->handle('es', ['pt_BR']))->toBe(SupportedLocale::Spanish);
+});

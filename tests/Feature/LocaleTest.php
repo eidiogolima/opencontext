@@ -91,3 +91,9 @@ test('the html document language follows the selected locale', function () {
         ->get(route('home'))
         ->assertSee('<html lang="es"', false);
 });
+
+test('pages use the browser language when there is no saved locale', function () {
+    $this->withHeader('Accept-Language', 'pt-BR,pt;q=0.9,en;q=0.8')
+        ->get(route('login'))
+        ->assertInertia(fn (Assert $page) => $page->where('locale', 'pt_BR'));
+});
