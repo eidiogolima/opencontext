@@ -23,10 +23,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $path
  * @property string|null $mime_type
  * @property int|null $size
+ * @property string|null $index_status
+ * @property string|null $index_error
+ * @property string|null $index_hash
+ * @property Carbon|null $indexed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['context_base_id', 'parent_id', 'type', 'name', 'content', 'path', 'mime_type', 'size'])]
+#[Fillable(['context_base_id', 'parent_id', 'type', 'name', 'content', 'path', 'mime_type', 'size', 'index_status', 'index_error', 'index_hash', 'indexed_at'])]
 class ContextNode extends Model
 {
     /** @use HasFactory<ContextNodeFactory> */
@@ -41,6 +45,7 @@ class ContextNode extends Model
             'type' => ContextNodeType::class,
             'content' => 'array',
             'size' => 'integer',
+            'indexed_at' => 'datetime',
         ];
     }
 
@@ -66,5 +71,13 @@ class ContextNode extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<ContextChunk, $this>
+     */
+    public function chunks(): HasMany
+    {
+        return $this->hasMany(ContextChunk::class);
     }
 }

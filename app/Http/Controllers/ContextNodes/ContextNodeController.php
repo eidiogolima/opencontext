@@ -8,6 +8,7 @@ use App\Actions\ContextNodes\CreateContextNodeAction;
 use App\Actions\ContextNodes\DeleteContextNodeAction;
 use App\Actions\ContextNodes\SanitizeBlocksAction;
 use App\Actions\ContextNodes\UploadContextFilesAction;
+use App\Actions\Rag\IndexContextNodeAction;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContextNodes\ContextNodeRequest;
@@ -71,16 +72,20 @@ class ContextNodeController extends Controller
         ]);
     }
 
-    public function update(UpdateContextNodeRequest $request, ContextBase $contextBase, ContextNode $contextNode): RedirectResponse
+    public function update(UpdateContextNodeRequest $request, ContextBase $contextBase, ContextNode $contextNode, IndexContextNodeAction $indexNode): RedirectResponse
     {
         $contextNode->update(['name' => $request->string('name')->toString()]);
+
+        if ($contextNode->type === ContextNodeType::Page) {
+            defer(fn () => $indexNode->handle($contextNode->refresh()));
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.context_node.renamed')]);
 
         return back();
     }
 
-    public function content(UpdateContextNodeContentRequest $request, ContextBase $contextBase, ContextNode $contextNode, SanitizeBlocksAction $sanitize): RedirectResponse
+    public function content(UpdateContextNodeContentRequest $request, ContextBase $contextBase, ContextNode $contextNode, SanitizeBlocksAction $sanitize, IndexContextNodeAction $indexNode): RedirectResponse
     {
         abort_unless($contextNode->type === ContextNodeType::Page, 404);
 
@@ -91,6 +96,8 @@ class ContextNodeController extends Controller
             'name' => $request->validated('name'),
             'content' => $sanitize->handle($content),
         ], fn ($value) => $value !== null));
+
+        defer(fn () => $indexNode->handle($contextNode->refresh()));
 
         return back();
     }

@@ -19,7 +19,26 @@ export type ContextNode = {
     name: string;
     mime_type: string | null;
     size: number | null;
+    index_status: 'pending' | 'indexed' | 'failed' | 'unsupported' | null;
+    index_error: string | null;
     updated_at: string | null;
+};
+
+export type RagStats = {
+    documents: number;
+    indexed: number;
+    chunks: number;
+    semantic: boolean;
+};
+
+export type SearchResult = {
+    score: number;
+    content: string;
+    heading: string | null;
+    position: number;
+    document: { id: number; name: string; type: string };
+    base: { id: number; name: string };
+    url: string;
 };
 
 export type ContextBlockType =

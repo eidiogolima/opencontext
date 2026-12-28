@@ -1,6 +1,7 @@
 FROM php:8.5.12-fpm-alpine AS base
 
-RUN docker-php-ext-install -j"$(nproc)" \
+RUN apk add --no-cache poppler-utils \
+    && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
         pcntl \
         bcmath \

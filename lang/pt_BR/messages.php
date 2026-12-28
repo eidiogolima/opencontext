@@ -159,4 +159,8 @@ return [
             ],
         ],
     ],
+    'rag' => [
+        'reindex_started' => 'Reindexação iniciada. Os documentos ficarão pesquisáveis em instantes.',
+        'token_revoked' => 'Token de API revogado.',
+    ],
 ];

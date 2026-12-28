@@ -42,4 +42,12 @@ class ContextBase extends Model
     {
         return $this->hasMany(ContextNode::class);
     }
+
+    /**
+     * @return HasMany<ContextChunk, $this>
+     */
+    public function chunks(): HasMany
+    {
+        return $this->hasMany(ContextChunk::class);
+    }
 }

@@ -25,6 +25,8 @@ class ContextNodeResource extends JsonResource
             'name' => $this->name,
             'mime_type' => $this->mime_type,
             'size' => $this->size,
+            'index_status' => $this->index_status,
+            'index_error' => $this->index_error,
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
     }

@@ -63,7 +63,17 @@ class ContextBaseController extends Controller
             ->orderBy('name')
             ->get();
 
+        $documents = $contextBase->contextNodes()->where('type', '!=', 'folder');
+
+        $rag = [
+            'documents' => (clone $documents)->count(),
+            'indexed' => (clone $documents)->where('index_status', 'indexed')->count(),
+            'chunks' => $contextBase->chunks()->count(),
+            'semantic' => (string) config('rag.embeddings.api_key') !== '',
+        ];
+
         return Inertia::render('context-bases/Show', [
+            'rag' => $rag,
             'contextBase' => ContextBaseResource::make($contextBase)->resolve($request),
             'nodes' => ContextNodeResource::collection($nodes)->resolve($request),
             'folderId' => $folderId,

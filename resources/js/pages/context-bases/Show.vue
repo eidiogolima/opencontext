@@ -11,12 +11,16 @@ import {
     Library,
     MoreHorizontal,
     Pencil,
+    RefreshCw,
+    Search,
+    Sparkles,
     Trash2,
     Upload,
 } from '@lucide/vue';
 import { ref } from 'vue';
 import ContextBaseController from '@/actions/App/Http/Controllers/ContextBases/ContextBaseController';
 import ContextNodeController from '@/actions/App/Http/Controllers/ContextNodes/ContextNodeController';
+import ContextSearchController from '@/actions/App/Http/Controllers/Rag/ContextSearchController';
 import ContextBaseFields from '@/components/context-bases/ContextBaseFields.vue';
 import NameDialog from '@/components/context-bases/NameDialog.vue';
 import Heading from '@/components/Heading.vue';
@@ -45,6 +49,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { contextBaseColorHex } from '@/lib/contextBaseColors';
 import { trans } from '@/lib/translation';
@@ -53,6 +58,8 @@ import type {
     ContextBase,
     ContextBaseColor,
     ContextNode,
+    RagStats,
+    SearchResult,
 } from '@/types/context-base';
 
 const props = defineProps<{
@@ -61,6 +68,7 @@ const props = defineProps<{
     nodes: ContextNode[];
     folderId: number | null;
     breadcrumbs: { id: number; name: string }[];
+    rag: RagStats;
 }>();
 
 const ACCEPT =
@@ -175,6 +183,78 @@ function upload(event: Event) {
             },
         },
     );
+}
+
+const searchQuery = ref('');
+const searching = ref(false);
+const searched = ref(false);
+const searchFailed = ref(false);
+const searchMode = ref<'keyword' | 'hybrid'>('keyword');
+const results = ref<SearchResult[]>([]);
+
+async function runSearch() {
+    const q = searchQuery.value.trim();
+
+    if (q === '') {
+        return;
+    }
+
+    searching.value = true;
+    searchFailed.value = false;
+
+    try {
+        const response = await fetch(
+            ContextSearchController.search.url(
+                { context_base: baseId },
+                { query: { q } },
+            ),
+            {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            },
+        );
+
+        if (!response.ok) {
+            throw new Error('search failed');
+        }
+
+        const data = await response.json();
+        results.value = data.results;
+        searchMode.value = data.mode;
+        searched.value = true;
+    } catch {
+        searchFailed.value = true;
+    } finally {
+        searching.value = false;
+    }
+}
+
+function reindex() {
+    router.post(
+        ContextSearchController.reindex.url({ context_base: baseId }),
+        {},
+        { preserveScroll: true },
+    );
+}
+
+function statusLabel(status: ContextNode['index_status']): string {
+    return {
+        pending: trans('Indexing'),
+        indexed: trans('Searchable'),
+        failed: trans('Not indexed'),
+        unsupported: trans('Not searchable'),
+    }[status ?? 'pending'];
+}
+
+function statusClass(status: ContextNode['index_status']): string {
+    return status === 'indexed'
+        ? 'bg-[#5fc788]/15 text-[#5fc788]'
+        : status === 'failed'
+          ? 'bg-destructive/15 text-destructive'
+          : 'bg-muted text-muted-foreground';
 }
 
 function formatSize(size: number | null): string {
@@ -332,6 +412,15 @@ defineOptions({
                     >
                         {{ formatSize(node.size) }}
                     </span>
+                    <span
+                        v-if="node.type !== 'folder' && node.index_status"
+                        class="hidden shrink-0 rounded-full px-2.5 py-0.5 text-xs sm:inline"
+                        :class="statusClass(node.index_status)"
+                        :title="node.index_error ?? undefined"
+                        data-test="node-index-status"
+                    >
+                        {{ statusLabel(node.index_status) }}
+                    </span>
                     <DropdownMenu v-if="props.contextBase.can_update">
                         <DropdownMenuTrigger as-child>
                             <Button
@@ -369,6 +458,107 @@ defineOptions({
                 </li>
             </ul>
         </section>
+
+        <Card class="rounded-[2rem]" data-test="context-search">
+            <CardHeader>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex flex-col gap-1.5">
+                        <CardTitle class="flex items-center gap-2">
+                            <Sparkles class="size-5" />
+                            {{ trans('Search and RAG') }}
+                        </CardTitle>
+                        <CardDescription>
+                            {{
+                                trans(
+                                    'Everything in this base is split into passages that agents can retrieve through the API.',
+                                )
+                            }}
+                        </CardDescription>
+                    </div>
+                    <Button
+                        v-if="props.contextBase.can_update"
+                        variant="secondary"
+                        class="rounded-full"
+                        data-test="reindex-button"
+                        @click="reindex"
+                    >
+                        <RefreshCw />
+                        {{ trans('Reindex') }}
+                    </Button>
+                </div>
+            </CardHeader>
+            <CardContent class="flex flex-col gap-4">
+                <p class="text-sm text-muted-foreground">
+                    {{
+                        trans(':indexed of :documents documents searchable, :chunks passages.', {
+                            indexed: String(rag.indexed),
+                            documents: String(rag.documents),
+                            chunks: String(rag.chunks),
+                        })
+                    }}
+                    {{
+                        rag.semantic
+                            ? trans('Semantic search is on.')
+                            : trans('Keyword search only: add an embeddings key to enable semantic search.')
+                    }}
+                </p>
+
+                <form class="flex gap-2" @submit.prevent="runSearch">
+                    <Input
+                        v-model="searchQuery"
+                        class="h-11 rounded-full px-5"
+                        :placeholder="trans('Ask something about this base...')"
+                        data-test="context-search-input"
+                    />
+                    <Button
+                        type="submit"
+                        class="h-11 rounded-full"
+                        :disabled="searching || searchQuery.trim() === ''"
+                        data-test="context-search-button"
+                    >
+                        <Spinner v-if="searching" />
+                        <Search v-else />
+                        {{ trans('Search') }}
+                    </Button>
+                </form>
+
+                <p v-if="searchFailed" class="text-sm text-destructive">
+                    {{ trans('Search failed. Try again.') }}
+                </p>
+
+                <p
+                    v-else-if="searched && results.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ trans('No passages found.') }}
+                </p>
+
+                <ul v-if="results.length > 0" class="flex flex-col gap-3">
+                    <li
+                        v-for="(result, index) in results"
+                        :key="`${result.document.id}-${result.position}-${index}`"
+                        class="rounded-2xl border bg-background/50 p-4"
+                        data-test="context-search-result"
+                    >
+                        <div
+                            class="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+                        >
+                            <a
+                                :href="result.url"
+                                :target="result.document.type === 'file' ? '_blank' : undefined"
+                                class="font-medium text-foreground hover:underline"
+                            >
+                                {{ result.document.name }}
+                            </a>
+                            <span v-if="result.heading">· {{ result.heading }}</span>
+                        </div>
+                        <p class="text-sm whitespace-pre-line">
+                            {{ result.content }}
+                        </p>
+                    </li>
+                </ul>
+            </CardContent>
+        </Card>
 
         <NameDialog
             v-model:open="createOpen"
