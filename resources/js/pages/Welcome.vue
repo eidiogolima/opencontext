@@ -2,25 +2,28 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
+    BookOpen,
+    Bot,
     Check,
     ChevronDown,
     Code,
-    FlaskConical,
+    GitBranch,
+    Gift,
     KeyRound,
-    Languages,
-    LoaderCircle,
-    Rocket,
-    ShieldCheck,
-    Zap,
+    LockKeyhole,
+    MessagesSquare,
+    Plug,
+    SearchCheck,
+    Sparkles,
+    Ticket,
+    Workflow,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { vReveal } from '@/directives/reveal';
-import { formatWholeCurrency } from '@/lib/formatters';
 import { trans } from '@/lib/translation';
 import { dashboard, home, login, register } from '@/routes';
 
@@ -30,171 +33,165 @@ const isAuthenticated = computed(() => Boolean(page.props.auth.user));
 const currentYear = new Date().getFullYear();
 
 const navigationLinks = [
+    { href: '#how-it-works', label: trans('How it works') },
     { href: '#features', label: trans('Features') },
-    { href: '#pricing', label: trans('Pricing') },
+    { href: '#free', label: trans('Free') },
     { href: '#faq', label: trans('FAQ') },
+];
+
+const sources = [
+    { icon: BookOpen, title: trans('Docs and wikis') },
+    { icon: GitBranch, title: trans('Code repositories') },
+    { icon: Ticket, title: trans('Tickets and tasks') },
+    { icon: MessagesSquare, title: trans('Team conversations') },
+];
+
+const agents = ['Claude', 'Codex', 'Gemini', 'Grok', 'Cursor', 'MCP'];
+const marqueeAgents = [...agents, ...agents, ...agents, ...agents];
+
+const activeSource = ref(0);
+const answeredCount = ref(0);
+let flowTimer: ReturnType<typeof setInterval> | null = null;
+
+const advanceFlow = (): void => {
+    activeSource.value = (activeSource.value + 1) % sources.length;
+    answeredCount.value += 1;
+};
+
+onMounted(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    flowTimer = setInterval(advanceFlow, 1800);
+});
+
+onBeforeUnmount(() => {
+    if (flowTimer !== null) {
+        clearInterval(flowTimer);
+    }
+});
+
+const problems = [
+    {
+        title: trans('Agents guess'),
+        description: trans(
+            'Without your real context, AI invents answers that sound right and are wrong.',
+        ),
+    },
+    {
+        title: trans('You repeat yourself'),
+        description: trans(
+            'Every new chat starts from zero, so you paste the same docs again and again.',
+        ),
+    },
+    {
+        title: trans('Knowledge is scattered'),
+        description: trans(
+            'Decisions live in tickets, code and chats that no agent can see together.',
+        ),
+    },
+];
+
+const steps = [
+    {
+        icon: Plug,
+        title: trans('Connect your sources'),
+        description: trans(
+            'Bring in docs, repositories, tickets and conversations in a few clicks.',
+        ),
+    },
+    {
+        icon: Workflow,
+        title: trans('We organize the context'),
+        description: trans(
+            'OpenContext keeps everything searchable, up to date and linked together.',
+        ),
+    },
+    {
+        icon: Bot,
+        title: trans('Every agent uses it'),
+        description: trans(
+            'Claude, Codex, Gemini and any MCP agent read the same trusted context.',
+        ),
+    },
 ];
 
 const features = [
     {
-        icon: ShieldCheck,
-        title: trans('Secure authentication'),
+        icon: SearchCheck,
+        title: trans('Answers grounded in your data'),
         description: trans(
-            'Login, registration, email verification and password reset ready to use.',
+            'Agents cite the exact source, so you can trust and verify every answer.',
+        ),
+    },
+    {
+        icon: Plug,
+        title: trans('One context, any agent'),
+        description: trans(
+            'Switch models whenever you want without rebuilding your knowledge base.',
+        ),
+    },
+    {
+        icon: LockKeyhole,
+        title: trans('Private by design'),
+        description: trans(
+            'You decide what each agent can read. Your data is never sold or used to train models.',
         ),
     },
     {
         icon: KeyRound,
         title: trans('Passkeys and 2FA'),
         description: trans(
-            'Passwordless sign-in and two-factor authentication to protect every account.',
+            'Passwordless sign-in and two-factor authentication protect every account.',
         ),
     },
     {
-        icon: Zap,
-        title: trans('Modern stack'),
+        icon: Sparkles,
+        title: trans('Always fresh'),
         description: trans(
-            'Laravel, Vue, Inertia and Tailwind working together for a fast experience.',
-        ),
-    },
-    {
-        icon: Languages,
-        title: trans('Multilingual'),
-        description: trans(
-            'Interface, emails and validation messages available in English, Spanish and Brazilian Portuguese.',
+            'Sources sync continuously, so agents never work with outdated information.',
         ),
     },
     {
         icon: Code,
-        title: trans('Clean architecture'),
+        title: trans('Open source'),
         description: trans(
-            'Single-purpose Actions, strict typing and conventions that make maintenance easy.',
-        ),
-    },
-    {
-        icon: FlaskConical,
-        title: trans('Tested from day one'),
-        description: trans(
-            'Feature and unit tests with a CI pipeline that checks every change.',
+            'Read the code, self-host it and shape it to your workflow.',
         ),
     },
 ];
 
-const buildSteps = features.slice(0, 5);
-const completedSteps = ref(0);
-const buildProgress = computed(() =>
-    Math.min((completedSteps.value / buildSteps.length) * 100, 100),
-);
-const isBuildComplete = computed(
-    () => completedSteps.value >= buildSteps.length,
-);
-let buildTimer: ReturnType<typeof setInterval> | null = null;
-
-const blockClass = (requiredSteps: number): string =>
-    completedSteps.value >= requiredSteps
-        ? 'translate-y-0 scale-100 opacity-100'
-        : 'translate-y-3 scale-95 opacity-0';
-
-const advanceBuild = (): void => {
-    completedSteps.value =
-        completedSteps.value > buildSteps.length ? 0 : completedSteps.value + 1;
-};
-
-onMounted(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        completedSteps.value = buildSteps.length;
-
-        return;
-    }
-
-    buildTimer = setInterval(advanceBuild, 1100);
-});
-
-onBeforeUnmount(() => {
-    if (buildTimer !== null) {
-        clearInterval(buildTimer);
-    }
-});
-
-const planPricesByLocale: Record<
-    string,
-    { currency: string; pro: number; business: number }
-> = {
-    en: { currency: 'USD', pro: 9, business: 29 },
-    es: { currency: 'EUR', pro: 9, business: 27 },
-    pt_BR: { currency: 'BRL', pro: 49, business: 149 },
-};
-
-const plans = computed(() => {
-    const { currency, pro, business } =
-        planPricesByLocale[page.props.locale] ?? planPricesByLocale.en;
-
-    return [
-        {
-            title: trans('Starter'),
-            price: trans('Free'),
-            period: '',
-            description: trans('For those who want to try the product.'),
-            benefits: [
-                trans('1 user'),
-                trans('Core features'),
-                trans('Community support'),
-            ],
-            callToAction: trans('Start for free'),
-            isHighlighted: false,
-        },
-        {
-            title: trans('Pro'),
-            price: formatWholeCurrency(pro, currency),
-            period: trans('/month'),
-            description: trans('For growing teams that need more.'),
-            benefits: [
-                trans('Up to 10 users'),
-                trans('All features'),
-                trans('Email support'),
-            ],
-            callToAction: trans('Choose Pro'),
-            isHighlighted: true,
-        },
-        {
-            title: trans('Business'),
-            price: formatWholeCurrency(business, currency),
-            period: trans('/month'),
-            description: trans('For companies operating at scale.'),
-            benefits: [
-                trans('Unlimited users'),
-                trans('All features'),
-                trans('Priority support'),
-            ],
-            callToAction: trans('Choose Business'),
-            isHighlighted: false,
-        },
-    ];
-});
+const freeBenefits = [
+    trans('Unlimited users'),
+    trans('Unlimited sources'),
+    trans('All features included'),
+    trans('Community support'),
+];
 
 const frequentlyAskedQuestions = [
     {
-        title: trans('Can I try it before paying?'),
+        title: trans('What is OpenContext?'),
         description: trans(
-            'Yes. The Starter plan is free and you can upgrade whenever you want.',
+            'It is a shared memory for your AI agents: it gathers your docs, code, tickets and chats and serves them as trusted context.',
         ),
     },
     {
-        title: trans('Can I cancel at any time?'),
+        title: trans('Is it really free?'),
         description: trans(
-            'Yes. There is no commitment, and you keep access until the end of the paid period.',
+            'Yes. OpenContext is free and open source, with no plans, no limits and no credit card.',
+        ),
+    },
+    {
+        title: trans('Which agents does it work with?'),
+        description: trans(
+            'Any agent that speaks MCP, including Claude, Codex, Gemini, Grok and Cursor.',
         ),
     },
     {
         title: trans('Is my data secure?'),
         description: trans(
-            'Yes. We use two-factor authentication, passkeys and encrypted passwords to protect your account.',
-        ),
-    },
-    {
-        title: trans('Do you offer support?'),
-        description: trans(
-            'Yes. Every plan includes support, with faster response times on paid plans.',
+            'Yes. You control access per agent, and accounts are protected by passkeys, two-factor authentication and encrypted passwords.',
         ),
     },
 ];
@@ -253,10 +250,10 @@ const frequentlyAskedQuestions = [
         <main class="flex-1">
             <section class="relative overflow-hidden">
                 <div
-                    class="landing-grid-background absolute inset-x-0 top-0 -z-10 h-[640px] opacity-60"
+                    class="landing-grid-background absolute inset-x-0 top-0 -z-10 h-[680px] opacity-60"
                 />
                 <div
-                    class="landing-float absolute top-10 left-1/2 -z-10 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/20 via-sky-500/20 to-emerald-500/10 blur-3xl"
+                    class="landing-float absolute top-10 left-1/2 -z-10 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/25 via-sky-500/20 to-emerald-500/10 blur-3xl"
                 />
                 <div
                     class="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 pt-20 pb-16 text-center md:pt-28"
@@ -273,15 +270,16 @@ const frequentlyAskedQuestions = [
                                 class="relative size-2 rounded-full bg-green-500"
                             />
                         </span>
-                        {{ trans('Your SaaS ready to launch') }}
+                        {{ trans('Free and open source') }}
                     </Badge>
 
                     <h1
-                        class="landing-hero-item max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-6xl lg:text-7xl"
+                        class="landing-hero-item max-w-4xl text-4xl font-semibold tracking-tight text-balance md:text-6xl lg:text-7xl"
                         style="--landing-delay: 100ms"
                     >
+                        {{ trans('Give every AI agent the') }}
                         <span class="landing-gradient-text">{{
-                            trans('Launch your SaaS faster')
+                            trans('context it needs')
                         }}</span>
                     </h1>
 
@@ -291,7 +289,7 @@ const frequentlyAskedQuestions = [
                     >
                         {{
                             trans(
-                                'Everything you need to start: authentication, security, settings and a solid architecture, so you can focus on your product.',
+                                'OpenContext gathers your docs, code, tickets and conversations in one place and serves them to every agent, so they stop guessing and start delivering.',
                             )
                         }}
                     </p>
@@ -326,12 +324,21 @@ const frequentlyAskedQuestions = [
                             class="bg-background/60 backdrop-blur transition-all hover:-translate-y-0.5"
                             as-child
                         >
-                            <a href="#features">{{ trans('See features') }}</a>
+                            <a href="#how-it-works">{{
+                                trans('See how it works')
+                            }}</a>
                         </Button>
                     </div>
 
+                    <p
+                        class="landing-hero-item text-sm text-muted-foreground"
+                        style="--landing-delay: 380ms"
+                    >
+                        {{ trans('No credit card. No limits. No plans.') }}
+                    </p>
+
                     <div
-                        class="landing-hero-item relative mt-8 w-full max-w-5xl"
+                        class="landing-hero-item relative mt-6 w-full max-w-5xl"
                         style="--landing-delay: 450ms"
                     >
                         <div
@@ -350,110 +357,99 @@ const frequentlyAskedQuestions = [
                                 <span
                                     class="size-2.5 rounded-full bg-green-400/70"
                                 />
+                                <span
+                                    class="ml-3 text-xs text-muted-foreground"
+                                >
+                                    {{ appName }}
+                                </span>
                             </div>
+
                             <div
-                                class="flex flex-col gap-4 rounded-xl border border-border bg-background p-4"
+                                class="grid items-center gap-6 rounded-xl border border-border bg-background p-6 text-left md:grid-cols-[1fr_auto_1fr]"
                             >
-                                <div
-                                    class="h-1 w-full overflow-hidden rounded-full bg-muted"
-                                >
-                                    <div
-                                        class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-500 to-emerald-500 transition-all duration-700 ease-out"
-                                        :style="{ width: `${buildProgress}%` }"
-                                    />
-                                </div>
+                                <ul class="flex flex-col gap-2 text-sm">
+                                    <li
+                                        v-for="(source, index) in sources"
+                                        :key="source.title"
+                                        :class="[
+                                            'flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-all duration-500',
+                                            index === activeSource
+                                                ? 'border-violet-500/50 bg-violet-500/10 shadow-lg shadow-violet-500/10'
+                                                : 'border-border bg-card opacity-70',
+                                        ]"
+                                    >
+                                        <component
+                                            :is="source.icon"
+                                            class="size-4 shrink-0"
+                                        />
+                                        <span class="flex-1">{{
+                                            source.title
+                                        }}</span>
+                                        <Check
+                                            v-if="index === activeSource"
+                                            class="size-4 text-green-500"
+                                        />
+                                    </li>
+                                </ul>
 
                                 <div
-                                    class="grid gap-4 md:grid-cols-[240px_1fr]"
+                                    class="flex items-center justify-center gap-3 md:flex-col"
                                 >
-                                    <ul
-                                        class="flex flex-col gap-2 text-left text-sm"
-                                    >
-                                        <li
-                                            v-for="(step, index) in buildSteps"
-                                            :key="step.title"
-                                            :class="[
-                                                'flex items-center gap-3 rounded-lg border px-3 py-2 transition-all duration-500',
-                                                index < completedSteps
-                                                    ? 'border-border bg-card'
-                                                    : index === completedSteps
-                                                      ? 'border-foreground/30 bg-muted'
-                                                      : 'border-transparent opacity-40',
-                                            ]"
-                                        >
-                                            <span
-                                                class="flex size-5 shrink-0 items-center justify-center"
-                                            >
-                                                <Check
-                                                    v-if="
-                                                        index < completedSteps
-                                                    "
-                                                    class="size-4 text-green-500"
-                                                />
-                                                <LoaderCircle
-                                                    v-else-if="
-                                                        index === completedSteps
-                                                    "
-                                                    class="size-4 animate-spin"
-                                                />
-                                                <component
-                                                    :is="step.icon"
-                                                    v-else
-                                                    class="size-4"
-                                                />
-                                            </span>
-                                            {{ step.title }}
-                                        </li>
-                                    </ul>
-
                                     <div
-                                        class="grid min-h-72 gap-2 md:grid-cols-[80px_1fr]"
+                                        class="relative hidden h-1 w-16 overflow-hidden rounded-full bg-muted md:block"
                                     >
-                                        <div
-                                            :class="[
-                                                'relative hidden overflow-hidden rounded-md border border-border transition-all duration-700 md:block',
-                                                blockClass(1),
-                                            ]"
-                                        >
-                                            <PlaceholderPattern />
-                                        </div>
-                                        <div
-                                            class="grid grid-rows-[auto_1fr] gap-2"
-                                        >
-                                            <div class="grid grid-cols-3 gap-2">
-                                                <div
-                                                    v-for="index in 3"
-                                                    :key="index"
-                                                    :class="[
-                                                        'relative h-20 overflow-hidden rounded-md border border-border transition-all duration-700',
-                                                        blockClass(index + 1),
-                                                    ]"
-                                                >
-                                                    <PlaceholderPattern />
-                                                </div>
-                                            </div>
-                                            <div
-                                                :class="[
-                                                    'relative min-h-40 overflow-hidden rounded-md border border-border transition-all duration-700',
-                                                    blockClass(5),
-                                                ]"
-                                            >
-                                                <PlaceholderPattern />
-                                            </div>
-                                        </div>
+                                        <span
+                                            class="landing-flow absolute inset-y-0 left-0 w-1/4 rounded-full bg-gradient-to-r from-violet-500 to-sky-500"
+                                        />
+                                    </div>
+                                    <div
+                                        class="landing-glow flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-sky-500 to-emerald-500 text-white shadow-xl"
+                                    >
+                                        <AppLogoIcon
+                                            class="size-8 fill-current"
+                                        />
+                                    </div>
+                                    <div
+                                        class="relative hidden h-1 w-16 overflow-hidden rounded-full bg-muted md:block"
+                                    >
+                                        <span
+                                            class="landing-flow absolute inset-y-0 left-0 w-1/4 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500"
+                                            style="animation-delay: 0.6s"
+                                        />
                                     </div>
                                 </div>
 
-                                <div
-                                    :class="[
-                                        'flex items-center justify-center gap-2 text-sm font-medium transition-all duration-500',
-                                        isBuildComplete
-                                            ? 'translate-y-0 opacity-100'
-                                            : 'translate-y-2 opacity-0',
-                                    ]"
-                                >
-                                    <Rocket class="size-4" />
-                                    {{ trans('Your SaaS ready to launch') }}
+                                <div class="flex flex-col gap-2 text-sm">
+                                    <div
+                                        class="rounded-lg border border-border bg-card p-3"
+                                    >
+                                        <p
+                                            class="mb-1 text-xs text-muted-foreground"
+                                        >
+                                            {{ agents[answeredCount % 3] }}
+                                        </p>
+                                        <p>
+                                            {{
+                                                trans(
+                                                    'Answered using your real context',
+                                                )
+                                            }}
+                                            <span
+                                                class="landing-caret ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 bg-foreground"
+                                            />
+                                        </p>
+                                    </div>
+                                    <p
+                                        class="flex items-center gap-2 text-xs text-muted-foreground"
+                                    >
+                                        <Check class="size-3.5 text-green-500" />
+                                        {{
+                                            trans('Source: :name', {
+                                                name: sources[activeSource]
+                                                    .title,
+                                            })
+                                        }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -461,7 +457,29 @@ const frequentlyAskedQuestions = [
                 </div>
             </section>
 
-            <section id="features" class="scroll-mt-16 border-t border-border">
+            <section class="overflow-hidden border-t border-border py-8">
+                <p
+                    class="mb-6 text-center text-xs tracking-widest text-muted-foreground uppercase"
+                >
+                    {{ trans('Works with the agents you already use') }}
+                </p>
+                <div
+                    class="relative [mask-image:linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)]"
+                >
+                    <div class="landing-marquee flex w-max gap-12">
+                        <span
+                            v-for="(agent, index) in marqueeAgents"
+                            :key="`${agent}-${index}`"
+                            class="flex items-center gap-2 text-lg font-medium text-muted-foreground"
+                        >
+                            <Bot class="size-5" />
+                            {{ agent }}
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="border-t border-border bg-muted/40">
                 <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-24">
                     <div
                         v-reveal
@@ -470,12 +488,91 @@ const frequentlyAskedQuestions = [
                         <h2
                             class="text-3xl font-semibold tracking-tight md:text-4xl"
                         >
-                            {{ trans('Everything you need to get started') }}
+                            {{ trans('An agent is only as good as its context') }}
                         </h2>
                         <p class="max-w-2xl text-muted-foreground">
                             {{
                                 trans(
-                                    'A complete foundation so you do not have to rebuild the basics in every project.',
+                                    'Smart models fail when they cannot see what your team knows.',
+                                )
+                            }}
+                        </p>
+                    </div>
+                    <div class="grid gap-6 md:grid-cols-3">
+                        <div
+                            v-for="(problem, index) in problems"
+                            :key="problem.title"
+                            v-reveal="index * 100"
+                            class="flex flex-col gap-2 rounded-xl border border-border bg-card p-6"
+                        >
+                            <h3 class="font-semibold">{{ problem.title }}</h3>
+                            <p class="text-sm text-muted-foreground">
+                                {{ problem.description }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section
+                id="how-it-works"
+                class="scroll-mt-16 border-t border-border"
+            >
+                <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-24">
+                    <div
+                        v-reveal
+                        class="flex flex-col items-center gap-3 text-center"
+                    >
+                        <h2
+                            class="text-3xl font-semibold tracking-tight md:text-4xl"
+                        >
+                            {{ trans('From scattered to connected in 3 steps') }}
+                        </h2>
+                    </div>
+                    <div class="grid gap-6 md:grid-cols-3">
+                        <div
+                            v-for="(step, index) in steps"
+                            :key="step.title"
+                            v-reveal="index * 120"
+                            class="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-black/5"
+                        >
+                            <span
+                                class="absolute top-4 right-5 text-5xl font-semibold text-muted-foreground/15"
+                            >
+                                {{ index + 1 }}
+                            </span>
+                            <div
+                                class="flex size-10 items-center justify-center rounded-lg bg-muted transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground"
+                            >
+                                <component :is="step.icon" class="size-5" />
+                            </div>
+                            <h3 class="font-semibold">{{ step.title }}</h3>
+                            <p class="text-sm text-muted-foreground">
+                                {{ step.description }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section
+                id="features"
+                class="scroll-mt-16 border-t border-border bg-muted/40"
+            >
+                <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-24">
+                    <div
+                        v-reveal
+                        class="flex flex-col items-center gap-3 text-center"
+                    >
+                        <h2
+                            class="text-3xl font-semibold tracking-tight md:text-4xl"
+                        >
+                            {{ trans('Built for teams that rely on AI') }}
+                        </h2>
+                        <p class="max-w-2xl text-muted-foreground">
+                            {{
+                                trans(
+                                    'Everything you need to make agents reliable, private and easy to switch.',
                                 )
                             }}
                         </p>
@@ -502,93 +599,74 @@ const frequentlyAskedQuestions = [
                 </div>
             </section>
 
-            <section
-                id="pricing"
-                class="scroll-mt-16 border-t border-border bg-muted/40"
-            >
-                <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-24">
+            <section id="free" class="scroll-mt-16 border-t border-border">
+                <div class="mx-auto max-w-6xl px-6 py-24">
                     <div
                         v-reveal
-                        class="flex flex-col items-center gap-3 text-center"
+                        class="relative grid items-center gap-10 overflow-hidden rounded-3xl border border-border bg-card p-10 md:grid-cols-2 md:p-14"
                     >
-                        <h2
-                            class="text-3xl font-semibold tracking-tight md:text-4xl"
-                        >
-                            {{ trans('Simple and transparent pricing') }}
-                        </h2>
-                        <p class="max-w-2xl text-muted-foreground">
-                            {{
-                                trans(
-                                    'Choose the plan that fits your moment. Change whenever you want.',
-                                )
-                            }}
-                        </p>
-                    </div>
-
-                    <div class="grid gap-6 lg:grid-cols-3">
                         <div
-                            v-for="(plan, index) in plans"
-                            :key="plan.title"
-                            v-reveal="index * 100"
-                            :class="[
-                                'relative flex flex-col gap-6 rounded-xl border bg-card p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl',
-                                plan.isHighlighted
-                                    ? 'border-primary shadow-xl lg:scale-105'
-                                    : 'border-border',
-                            ]"
-                        >
-                            <Badge
-                                v-if="plan.isHighlighted"
-                                class="absolute -top-3 left-8"
-                            >
-                                {{ trans('Most popular') }}
+                            class="absolute -top-24 -right-24 size-72 rounded-full bg-gradient-to-br from-violet-500/25 via-sky-500/20 to-emerald-500/10 blur-3xl"
+                        />
+                        <div class="relative flex flex-col gap-4">
+                            <Badge class="w-fit gap-1.5">
+                                <Gift class="size-3.5" />
+                                {{ trans('Free') }}
                             </Badge>
-
-                            <div class="flex flex-col gap-2">
-                                <h3 class="text-lg font-semibold">
-                                    {{ plan.title }}
-                                </h3>
-                                <p class="text-sm text-muted-foreground">
-                                    {{ plan.description }}
-                                </p>
-                            </div>
-
-                            <p class="flex items-baseline gap-1">
-                                <span class="text-4xl font-semibold">{{
-                                    plan.price
-                                }}</span>
-                                <span class="text-sm text-muted-foreground">{{
-                                    plan.period
-                                }}</span>
+                            <h2
+                                class="text-3xl font-semibold tracking-tight md:text-4xl"
+                            >
+                                {{ trans('100% free. Forever open.') }}
+                            </h2>
+                            <p class="text-muted-foreground">
+                                {{
+                                    trans(
+                                        'No plans, no paywalls, no surprises. Context should be a right, not a premium feature.',
+                                    )
+                                }}
                             </p>
-
-                            <ul class="flex flex-1 flex-col gap-3 text-sm">
-                                <li
-                                    v-for="benefit in plan.benefits"
-                                    :key="benefit"
-                                    class="flex items-center gap-2"
-                                >
-                                    <Check class="size-4 text-green-600" />
-                                    {{ benefit }}
-                                </li>
-                            </ul>
-
                             <Button
-                                :variant="
-                                    plan.isHighlighted ? 'default' : 'outline'
-                                "
+                                size="lg"
+                                class="group mt-2 w-fit transition-all hover:-translate-y-0.5"
                                 as-child
                             >
-                                <Link :href="register()">{{
-                                    plan.callToAction
-                                }}</Link>
+                                <Link
+                                    :href="
+                                        isAuthenticated
+                                            ? dashboard()
+                                            : register()
+                                    "
+                                >
+                                    {{
+                                        isAuthenticated
+                                            ? trans('Go to dashboard')
+                                            : trans('Create my free account')
+                                    }}
+                                    <ArrowRight
+                                        class="transition-transform group-hover:translate-x-1"
+                                    />
+                                </Link>
                             </Button>
                         </div>
+                        <ul class="relative flex flex-col gap-3">
+                            <li
+                                v-for="(benefit, index) in freeBenefits"
+                                :key="benefit"
+                                v-reveal="index * 100"
+                                class="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3"
+                            >
+                                <Check class="size-4 text-green-500" />
+                                {{ benefit }}
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </section>
 
-            <section id="faq" class="scroll-mt-16 border-t border-border">
+            <section
+                id="faq"
+                class="scroll-mt-16 border-t border-border bg-muted/40"
+            >
                 <div class="mx-auto flex max-w-3xl flex-col gap-12 px-6 py-24">
                     <h2
                         v-reveal
@@ -635,14 +713,14 @@ const frequentlyAskedQuestions = [
                             class="absolute -bottom-24 left-1/2 -z-10 h-48 w-96 -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/25 via-sky-500/25 to-emerald-500/15 blur-3xl"
                         />
                         <h2
-                            class="text-3xl font-semibold tracking-tight md:text-4xl"
+                            class="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-4xl"
                         >
-                            {{ trans('Ready to get started?') }}
+                            {{ trans('Stop repeating yourself to your AI.') }}
                         </h2>
                         <p class="max-w-xl text-muted-foreground">
                             {{
                                 trans(
-                                    'Create your account in less than a minute.',
+                                    'Create your free account in less than a minute.',
                                 )
                             }}
                         </p>
@@ -659,7 +737,7 @@ const frequentlyAskedQuestions = [
                                 {{
                                     isAuthenticated
                                         ? trans('Go to dashboard')
-                                        : trans('Create my account')
+                                        : trans('Create my free account')
                                 }}
                                 <ArrowRight
                                     class="transition-transform group-hover:translate-x-1"
@@ -686,7 +764,11 @@ const frequentlyAskedQuestions = [
                             {{ appName }}
                         </Link>
                         <p class="max-w-xs text-sm text-muted-foreground">
-                            {{ trans('Launch your SaaS faster') }}
+                            {{
+                                trans(
+                                    'The shared memory for your AI agents. Free and open source.',
+                                )
+                            }}
                         </p>
                     </div>
 

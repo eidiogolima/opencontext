@@ -35,7 +35,11 @@ const canAccessAdminPanel = page.props.auth.can.accessAdminPanel;
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        class="[&_[data-sidebar=sidebar]]:bg-gradient-to-b [&_[data-sidebar=sidebar]]:from-violet-500/[0.04] [&_[data-sidebar=sidebar]]:to-transparent"
+    >
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
@@ -48,7 +52,7 @@ const canAccessAdminPanel = page.props.auth.can.accessAdminPanel;
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent class="gap-3 pt-2">
             <NavMain :items="mainNavItems" />
             <NavMain
                 v-if="canAccessAdminPanel"
