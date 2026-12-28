@@ -100,7 +100,7 @@ export const isPublicPage = (component: string): boolean =>
     component.startsWith('auth/');
 
 const resolvePageAppearance = (): Appearance =>
-    isPublicPageActive ? 'system' : getStoredAppearance() || 'system';
+    isPublicPageActive ? 'system' : getStoredAppearance() || 'dark';
 
 const handleSystemThemeChange = () => {
     updateTheme(resolvePageAppearance());
@@ -124,7 +124,7 @@ export function initializeTheme(): void {
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 }
 
-const appearance = ref<Appearance>('system');
+const appearance = ref<Appearance>('dark');
 
 export function useAppearance(): UseAppearanceReturn {
     onMounted(() => {

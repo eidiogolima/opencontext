@@ -1,4 +1,4 @@
-@php($pageAppearance = \App\Http\Middleware\HandleAppearance::appearanceFor($page['component'], $appearance ?? 'system'))
+@php($pageAppearance = \App\Http\Middleware\HandleAppearance::appearanceFor($page['component'], $appearance ?? 'dark'))
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-public-page="{{ \App\Http\Middleware\HandleAppearance::isPublicPage($page['component']) ? 'true' : 'false' }}"  @class(['dark' => $pageAppearance == 'dark'])>
     <head>
