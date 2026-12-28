@@ -15,6 +15,7 @@ use App\Http\Requests\ContextBases\ShowContextBaseRequest;
 use App\Http\Requests\ContextBases\StoreContextBaseRequest;
 use App\Http\Requests\ContextBases\UpdateContextBaseRequest;
 use App\Http\Resources\ContextBaseResource;
+use App\Http\Resources\ContextNodeResource;
 use App\Models\ContextBase;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -44,8 +45,29 @@ class ContextBaseController extends Controller
 
     public function show(ShowContextBaseRequest $request, ContextBase $contextBase): Response
     {
+        $folderId = $request->integer('folder') ?: null;
+        $breadcrumbs = [];
+
+        if ($folderId !== null) {
+            $folder = $contextBase->contextNodes()->where('type', 'folder')->findOrFail($folderId);
+
+            for ($node = $folder, $guard = 0; $node !== null && $guard < 50; $guard++) {
+                array_unshift($breadcrumbs, ['id' => $node->id, 'name' => $node->name]);
+                $node = $node->parent_id !== null ? $contextBase->contextNodes()->find($node->parent_id) : null;
+            }
+        }
+
+        $nodes = $contextBase->contextNodes()
+            ->where('parent_id', $folderId)
+            ->orderByRaw("case type when 'folder' then 0 else 1 end")
+            ->orderBy('name')
+            ->get();
+
         return Inertia::render('context-bases/Show', [
             'contextBase' => ContextBaseResource::make($contextBase)->resolve($request),
+            'nodes' => ContextNodeResource::collection($nodes)->resolve($request),
+            'folderId' => $folderId,
+            'breadcrumbs' => $breadcrumbs,
             'colors' => ContextBaseColor::values(),
         ]);
     }

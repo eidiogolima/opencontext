@@ -9,3 +9,43 @@ export type ContextBase = {
     can_update: boolean;
     can_delete: boolean;
 };
+
+export type ContextNodeType = 'folder' | 'page' | 'file';
+
+export type ContextNode = {
+    id: number;
+    parent_id: number | null;
+    type: ContextNodeType;
+    name: string;
+    mime_type: string | null;
+    size: number | null;
+    updated_at: string | null;
+};
+
+export type ContextBlockType =
+    | 'paragraph'
+    | 'h1'
+    | 'h2'
+    | 'h3'
+    | 'bullet'
+    | 'number'
+    | 'todo'
+    | 'quote'
+    | 'code'
+    | 'callout'
+    | 'divider';
+
+export type ContextBlock = {
+    id: string;
+    type: ContextBlockType;
+    text: string;
+    checked: boolean;
+};
+
+export type ContextPage = {
+    id: number;
+    name: string;
+    parent_id: number | null;
+    content: ContextBlock[];
+    updated_at: string | null;
+};
