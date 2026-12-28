@@ -13,7 +13,7 @@ This project is a boilerplate that is copied or cloned into new projects. Securi
 
 **Please do not open a public issue for security vulnerabilities.**
 
-Report them privately using [GitHub private vulnerability reporting](https://github.com/eidiogolima/laravel-vue-boilerplate-pt-br-claude/security/advisories/new) (the **Security** tab of the repository, then **Report a vulnerability**).
+Report them privately using [GitHub private vulnerability reporting](https://github.com/eidiogolima/opencontext/security/advisories/new) (the **Security** tab of the repository, then **Report a vulnerability**).
 
 Please include:
 

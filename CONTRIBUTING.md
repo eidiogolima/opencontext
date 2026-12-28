@@ -1,12 +1,14 @@
-# Contributing
+# Contributing to OpenContext
 
-Thanks for your interest in contributing! This project is a boilerplate meant to stay simple, consistent and easy to maintain, so contributions are reviewed against the conventions below.
+**English** | [Português](CONTRIBUTING.pt-BR.md)
+
+Thanks for your interest in contributing to OpenContext! The project is free and open source under the [MIT License](LICENSE), and it is meant to stay simple, consistent and easy to maintain, so contributions are reviewed against the conventions below.
 
 By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues must be reported privately, as described in the [Security Policy](SECURITY.md).
 
 ## Ways to contribute
 
-- Report bugs and suggest improvements through [issues](https://github.com/eidiogolima/laravel-vue-boilerplate-pt-br-claude/issues/new/choose).
+- Report bugs and suggest improvements through [issues](https://github.com/eidiogolima/opencontext/issues/new/choose).
 - Improve the documentation or add translations.
 - Fix a bug or implement a feature. For anything non-trivial, please open an issue first so we can agree on the approach before you invest time.
 
@@ -15,8 +17,8 @@ By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Requirements: PHP 8.5, Composer 2 and Node.js 22.
 
 ```bash
-git clone https://github.com/<your-user>/laravel-vue-boilerplate-pt-br-claude.git
-cd laravel-vue-boilerplate-pt-br-claude
+git clone https://github.com/<your-user>/opencontext.git
+cd opencontext
 composer setup
 composer dev
 ```

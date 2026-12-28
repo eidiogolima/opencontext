@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What does this pull request change, and why? -->
+<!-- What does this pull request change, and why? Keep it to one concern. -->
 
 ## Related issue
 
@@ -13,7 +13,15 @@
 - [ ] Refactor (no behavior change)
 - [ ] Documentation
 - [ ] Translation
+- [ ] Design / UI
 - [ ] Build, CI or tooling
+
+## How to test
+
+<!-- Steps a reviewer can follow to verify the change. -->
+
+1.
+2.
 
 ## Checklist
 
@@ -22,7 +30,13 @@
 - [ ] New user-facing text was added to all locales (`en`, `es`, `pt_BR`).
 - [ ] `composer ci:check` passes locally.
 - [ ] I updated the documentation when needed.
+- [ ] Commits follow Conventional Commits.
+- [ ] No secrets, credentials or personal data are included.
 
 ## Screenshots
 
-<!-- For UI changes, add before and after screenshots. Remove this section otherwise. -->
+<!-- For UI changes, add before and after screenshots (light and dark). Remove this section otherwise. -->
+
+## Notes for the reviewer
+
+<!-- Risks, trade-offs, follow-ups, migrations or environment changes. Remove if empty. -->

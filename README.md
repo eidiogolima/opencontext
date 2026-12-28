@@ -1,8 +1,8 @@
-# laravel-vue-boilerplate-claude
+# opencontext
 
 **English** | [Português](docs/pt-BR/README.md)
 
-> **This is a boilerplate.** It is a starting point for new Laravel + Vue projects, multilingual out of the box (English, Spanish and Brazilian Portuguese) and ready for development with Claude Code. It is not a finished application.
+> **OpenContext** gives every AI agent the context it needs: it gathers docs, code, tickets and conversations in one place. It is free and open source ([MIT](LICENSE)). Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Goal
 
