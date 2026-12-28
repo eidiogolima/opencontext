@@ -77,6 +77,22 @@ class SearchContextAction
             return [];
         }
 
+        if (DB::getDriverName() === 'pgsql') {
+            $tsQuery = implode(' | ', $terms);
+
+            $ids = ContextChunk::query()
+                ->whereIn('context_base_id', $baseIds)
+                ->whereRaw("to_tsvector('simple', content) @@ to_tsquery('simple', ?)", [$tsQuery])
+                ->orderByRaw("ts_rank(to_tsvector('simple', content), to_tsquery('simple', ?)) DESC", [$tsQuery])
+                ->limit($candidates)
+                ->pluck('id')
+                ->all();
+
+            if ($ids !== []) {
+                return $ids;
+            }
+        }
+
         if (DB::getDriverName() === 'mysql') {
             $ids = ContextChunk::query()
                 ->whereIn('context_base_id', $baseIds)
@@ -149,6 +165,19 @@ class SearchContextAction
 
         if ($queryVector === null) {
             return null;
+        }
+
+        if (DB::getDriverName() === 'pgsql') {
+            $literal = EmbedTextsAction::toVectorLiteral($queryVector);
+
+            return ContextChunk::query()
+                ->whereIn('context_base_id', $baseIds)
+                ->whereNotNull('embedding_vec')
+                ->whereRaw('vector_dims(embedding_vec) = ?', [count($queryVector)])
+                ->orderByRaw('embedding_vec <=> ?::vector', [$literal])
+                ->limit((int) config('rag.search.candidates'))
+                ->pluck('id')
+                ->all();
         }
 
         $queryNorm = $this->norm($queryVector);

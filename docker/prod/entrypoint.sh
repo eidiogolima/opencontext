@@ -18,13 +18,19 @@ if [ -n "$MISSING" ]; then
     exit 1
 fi
 
-# ── Aguarda MySQL ficar disponível ────────────────────────────────────────────
-DB_PORT="${DB_PORT:-3306}"
-echo "→ Aguardando MySQL em $DB_HOST:$DB_PORT..."
-until php -r "new PDO('mysql:host=${DB_HOST};port=${DB_PORT};dbname=${DB_DATABASE}', '${DB_USERNAME}', '${DB_PASSWORD:-}');" 2>/dev/null; do
+# ── Aguarda o banco (PostgreSQL ou MySQL) ficar disponível ───────────────────
+if [ "${DB_CONNECTION:-mysql}" = "pgsql" ]; then
+    DB_PORT="${DB_PORT:-5432}"
+    DB_DSN="pgsql:host=${DB_HOST};port=${DB_PORT};dbname=${DB_DATABASE}"
+else
+    DB_PORT="${DB_PORT:-3306}"
+    DB_DSN="mysql:host=${DB_HOST};port=${DB_PORT};dbname=${DB_DATABASE}"
+fi
+echo "→ Aguardando o banco em $DB_HOST:$DB_PORT..."
+until php -r "new PDO('${DB_DSN}', '${DB_USERNAME}', '${DB_PASSWORD:-}');" 2>/dev/null; do
     sleep 2
 done
-echo "→ MySQL disponível."
+echo "→ Banco disponível."
 
 # ── Permissões (seguro para volumes montados em runtime) ──────────────────────
 mkdir -p \

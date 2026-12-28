@@ -64,6 +64,7 @@ class IndexContextNodeAction
             DB::transaction(function () use ($node, $pieces, $vectors): void {
                 $node->chunks()->delete();
                 $now = now();
+                $usesVector = DB::getDriverName() === 'pgsql';
 
                 $rows = [];
                 foreach ($pieces as $position => $piece) {
@@ -76,7 +77,9 @@ class IndexContextNodeAction
                         'embedding' => isset($vectors[$position]) ? EmbedTextsAction::pack($vectors[$position]) : null,
                         'created_at' => $now,
                         'updated_at' => $now,
-                    ];
+                    ] + ($usesVector ? [
+                        'embedding_vec' => isset($vectors[$position]) ? EmbedTextsAction::toVectorLiteral($vectors[$position]) : null,
+                    ] : []);
                 }
 
                 foreach (array_chunk($rows, 100) as $batch) {

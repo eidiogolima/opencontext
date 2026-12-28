@@ -62,6 +62,16 @@ class EmbedTextsAction
     }
 
     /**
+     * pgvector text format, e.g. [0.1,0.2].
+     *
+     * @param  array<int, float>  $vector
+     */
+    public static function toVectorLiteral(array $vector): string
+    {
+        return '['.implode(',', array_map(fn (float $value): string => rtrim(rtrim(sprintf('%.8F', $value), '0'), '.') ?: '0', $vector)).']';
+    }
+
+    /**
      * @param  array<int, float>  $vector
      */
     public static function pack(array $vector): string

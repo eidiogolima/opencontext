@@ -29,13 +29,17 @@ A resposta traz `mode` (`keyword` ou `hybrid`) e `results`, cada um com `score`,
 
 ## Busca semântica (opcional)
 
-Por padrão a busca é por palavras-chave (FULLTEXT no MySQL). Para ligar embeddings, defina:
+Por padrão a busca é por palavras-chave (full-text no PostgreSQL; FULLTEXT no MySQL). Para ligar embeddings, defina:
 
 - `RAG_EMBEDDINGS_API_KEY`
 - `RAG_EMBEDDINGS_URL` (padrão: API de embeddings da OpenAI, ou qualquer endpoint compatível)
 - `RAG_EMBEDDINGS_MODEL`
 
 Depois reindexe: botão **Reindexar** na base ou `php artisan rag:reindex --force`.
+
+## Banco de dados
+
+Produção roda em **PostgreSQL com pgvector** (`DB_CONNECTION=pgsql`, imagem `pgvector/pgvector`). Os vetores ficam em uma coluna `vector` e a similaridade (cosseno) é calculada pelo próprio banco. MySQL e SQLite continuam funcionando, com cálculo em PHP.
 
 ## Comandos
 
