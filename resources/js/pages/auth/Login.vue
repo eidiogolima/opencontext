@@ -78,7 +78,7 @@ onMounted(() => {
                     v-focus
                     :tabindex="1"
                     autocomplete="email"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('email@example.com')"
                 />
                 <InputError :message="errors.email" />
@@ -102,7 +102,7 @@ onMounted(() => {
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('Password')"
                 />
                 <InputError :message="errors.password" />
@@ -116,7 +116,7 @@ onMounted(() => {
             <Button
                 type="submit"
                 size="lg"
-                class="w-full"
+                class="w-full rounded-full"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"

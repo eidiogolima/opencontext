@@ -12,7 +12,7 @@ defineProps<{
             <Separator class="w-full" />
         </div>
         <div class="relative flex justify-center text-xs uppercase">
-            <span class="bg-background px-2 text-muted-foreground">
+            <span class="bg-[#212121] px-2 text-muted-foreground">
                 {{ label }}
             </span>
         </div>

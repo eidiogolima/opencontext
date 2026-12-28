@@ -51,7 +51,7 @@ defineOptions({
                     :tabindex="1"
                     autocomplete="name"
                     name="name"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('Full name')"
                 />
                 <InputError :message="errors.name" />
@@ -66,7 +66,7 @@ defineOptions({
                     :tabindex="2"
                     autocomplete="email"
                     name="email"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('email@example.com')"
                 />
                 <InputError :message="errors.email" />
@@ -80,7 +80,7 @@ defineOptions({
                     :tabindex="3"
                     autocomplete="new-password"
                     name="password"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('Password')"
                     :passwordrules="passwordRules"
                 />
@@ -97,7 +97,7 @@ defineOptions({
                     :tabindex="4"
                     autocomplete="new-password"
                     name="password_confirmation"
-                    class="h-10"
+                    class="h-11 rounded-xl"
                     :placeholder="trans('Confirm password')"
                     :passwordrules="passwordRules"
                 />
