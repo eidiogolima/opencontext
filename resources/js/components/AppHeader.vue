@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { trans } from '@/lib/translation';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Bell, Blocks, LayoutGrid, Menu, Search } from '@lucide/vue';
+import { Bell, LayoutGrid, Menu, Search } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -31,7 +31,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
-import { components, dashboard } from '@/routes';
+import { dashboard } from '@/routes';
 import { index as notificationsIndex } from '@/routes/notifications';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
@@ -55,11 +55,6 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
-    },
-    {
-        title: 'Components',
-        href: components(),
-        icon: Blocks,
     },
     {
         title: 'Notifications',

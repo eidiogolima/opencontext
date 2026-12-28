@@ -10,7 +10,6 @@ Route::post('locale', [LocaleController::class, 'update'])->name('locale.update'
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
-    Route::inertia('components', 'Components')->name('components');
 });
 
 require __DIR__.'/admin.php';

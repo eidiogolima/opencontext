@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import {
     Bell,
-    Blocks,
     Bug,
     CreditCard,
     Layers,
@@ -13,7 +12,7 @@ import {
 } from '@lucide/vue';
 import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
-import { components, dashboard } from '@/routes';
+import { dashboard } from '@/routes';
 import { index as integrationsIndex } from '@/routes/admin/integrations';
 import { index as plansIndex } from '@/routes/admin/plans';
 import { index as subscriptionsIndex } from '@/routes/admin/subscriptions';
@@ -30,7 +29,6 @@ export function useMainNavigation(): ComputedRef<NavItem[]> {
     return computed(() => [
         { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
         { title: 'Teams', href: teamsIndex(), icon: UsersRound },
-        { title: 'Components', href: components(), icon: Blocks },
         {
             title: 'Notifications',
             href: notificationsIndex(),
