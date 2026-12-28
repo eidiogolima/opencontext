@@ -23,6 +23,11 @@ return [
             ],
         ],
     ],
+    'context_base' => [
+        'created' => 'Base de contexto criada.',
+        'updated' => 'Base de contexto atualizada.',
+        'deleted' => 'Base de contexto excluída.',
+    ],
     'team' => [
         'personal_name' => 'Time de :name',
         'created' => 'Time criado.',

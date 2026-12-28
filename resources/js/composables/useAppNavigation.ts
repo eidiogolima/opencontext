@@ -3,6 +3,7 @@ import {
     Bell,
     Bug,
     LayoutGrid,
+    Library,
     Mail,
     Plug,
     Users,
@@ -11,6 +12,7 @@ import {
 import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
 import { dashboard } from '@/routes';
+import { index as contextBasesIndex } from '@/routes/context-bases';
 import { index as integrationsIndex } from '@/routes/admin/integrations';
 import { index as emailTemplatesIndex } from '@/routes/admin/email-templates';
 import { index as errorLogsIndex } from '@/routes/admin/error-logs';
@@ -24,6 +26,11 @@ export function useMainNavigation(): ComputedRef<NavItem[]> {
 
     return computed(() => [
         { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+        {
+            title: 'Context bases',
+            href: contextBasesIndex(),
+            icon: Library,
+        },
         { title: 'Teams', href: teamsIndex(), icon: UsersRound },
         {
             title: 'Notifications',

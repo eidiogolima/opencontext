@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/admin.php';
+require __DIR__.'/context-bases.php';
 require __DIR__.'/notifications.php';
 require __DIR__.'/settings.php';
 require __DIR__.'/teams.php';

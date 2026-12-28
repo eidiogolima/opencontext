@@ -23,6 +23,11 @@ return [
             ],
         ],
     ],
+    'context_base' => [
+        'created' => 'Context base created.',
+        'updated' => 'Context base updated.',
+        'deleted' => 'Context base deleted.',
+    ],
     'team' => [
         'personal_name' => ":name's Team",
         'created' => 'Team created.',
