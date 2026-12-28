@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
+    AlertTriangle,
     ArrowRight,
     BookOpen,
     Bot,
@@ -12,6 +13,8 @@ import {
     KeyRound,
     LockKeyhole,
     MessagesSquare,
+    Repeat,
+    Shuffle,
     Plug,
     SearchCheck,
     Sparkles,
@@ -74,18 +77,21 @@ onBeforeUnmount(() => {
 
 const problems = [
     {
+        icon: AlertTriangle,
         title: trans('Agents guess'),
         description: trans(
             'Without your real context, AI invents answers that sound right and are wrong.',
         ),
     },
     {
+        icon: Repeat,
         title: trans('You repeat yourself'),
         description: trans(
             'Every new chat starts from zero, so you paste the same docs again and again.',
         ),
     },
     {
+        icon: Shuffle,
         title: trans('Knowledge is scattered'),
         description: trans(
             'Decisions live in tickets, code and chats that no agent can see together.',
@@ -160,6 +166,22 @@ const features = [
             'Read the code, self-host it and shape it to your workflow.',
         ),
     },
+];
+
+const featureTones = [
+    'from-violet-500 to-fuchsia-500',
+    'from-sky-500 to-cyan-500',
+    'from-emerald-500 to-teal-500',
+    'from-amber-500 to-orange-500',
+    'from-rose-500 to-pink-500',
+    'from-indigo-500 to-violet-500',
+];
+
+const stats = [
+    { value: '4+', label: trans('Sources connected') },
+    { value: '6', label: trans('Agents supported') },
+    { value: '0', label: trans('Plans or paywalls') },
+    { value: '100%', label: trans('Open source') },
 ];
 
 const freeBenefits = [
@@ -479,12 +501,35 @@ const frequentlyAskedQuestions = [
                 </div>
             </section>
 
-            <section class="border-t border-border bg-muted/40">
+            <section class="border-t border-border">
+                <dl
+                    class="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden px-6 py-10 md:grid-cols-4"
+                >
+                    <div
+                        v-for="(stat, index) in stats"
+                        :key="stat.label"
+                        v-reveal="index * 80"
+                        class="flex flex-col items-center gap-1 py-2 text-center"
+                    >
+                        <dt class="landing-gradient-text text-4xl font-semibold tracking-tight md:text-5xl">
+                            {{ stat.value }}
+                        </dt>
+                        <dd class="text-sm text-muted-foreground">
+                            {{ stat.label }}
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="landing-dots border-t border-border bg-muted/40">
                 <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-24">
                     <div
                         v-reveal
                         class="flex flex-col items-center gap-3 text-center"
                     >
+                        <span class="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+                            {{ trans('The problem') }}
+                        </span>
                         <h2
                             class="text-3xl font-semibold tracking-tight md:text-4xl"
                         >
@@ -503,8 +548,13 @@ const frequentlyAskedQuestions = [
                             v-for="(problem, index) in problems"
                             :key="problem.title"
                             v-reveal="index * 100"
-                            class="flex flex-col gap-2 rounded-xl border border-border bg-card p-6"
+                            class="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-rose-500/40 hover:shadow-xl hover:shadow-rose-500/10"
                         >
+                            <div
+                                class="flex size-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-500 transition-transform duration-300 group-hover:scale-110"
+                            >
+                                <component :is="problem.icon" class="size-5" />
+                            </div>
                             <h3 class="font-semibold">{{ problem.title }}</h3>
                             <p class="text-sm text-muted-foreground">
                                 {{ problem.description }}
@@ -529,20 +579,23 @@ const frequentlyAskedQuestions = [
                             {{ trans('From scattered to connected in 3 steps') }}
                         </h2>
                     </div>
-                    <div class="grid gap-6 md:grid-cols-3">
+                    <div class="relative grid gap-6 md:grid-cols-3">
+                        <div
+                            class="pointer-events-none absolute top-[3.25rem] right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-violet-500/0 via-sky-500/50 to-emerald-500/0 md:block"
+                        />
                         <div
                             v-for="(step, index) in steps"
                             :key="step.title"
                             v-reveal="index * 120"
-                            class="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-black/5"
+                            class="group relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-xl hover:shadow-sky-500/10"
                         >
                             <span
-                                class="absolute top-4 right-5 text-5xl font-semibold text-muted-foreground/15"
+                                class="landing-gradient-text absolute top-4 right-5 text-5xl font-semibold opacity-30"
                             >
                                 {{ index + 1 }}
                             </span>
                             <div
-                                class="flex size-10 items-center justify-center rounded-lg bg-muted transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground"
+                                class="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-sky-500 text-white shadow-lg shadow-violet-500/20 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
                             >
                                 <component :is="step.icon" class="size-5" />
                             </div>
@@ -583,10 +636,19 @@ const frequentlyAskedQuestions = [
                             v-for="(feature, index) in features"
                             :key="feature.title"
                             v-reveal="(index % 3) * 100"
-                            class="group flex flex-col gap-3 rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-black/5"
+                            class="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl hover:shadow-black/5"
                         >
                             <div
-                                class="flex size-10 items-center justify-center rounded-lg bg-muted transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground"
+                                :class="[
+                                    'pointer-events-none absolute -top-12 -right-12 size-32 rounded-full bg-gradient-to-br opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-30',
+                                    featureTones[index % featureTones.length],
+                                ]"
+                            />
+                            <div
+                                :class="[
+                                    'relative flex size-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover:scale-110',
+                                    featureTones[index % featureTones.length],
+                                ]"
                             >
                                 <component :is="feature.icon" class="size-5" />
                             </div>

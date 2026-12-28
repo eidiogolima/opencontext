@@ -715,5 +715,9 @@
     "Yes. You control access per agent, and accounts are protected by passkeys, two-factor authentication and encrypted passwords.": "Sim. Você controla o acesso por agente, e as contas são protegidas por passkeys, autenticação em dois fatores e senhas criptografadas.",
     "Stop repeating yourself to your AI.": "Pare de se repetir para a sua IA.",
     "Create your free account in less than a minute.": "Crie sua conta grátis em menos de um minuto.",
-    "The shared memory for your AI agents. Free and open source.": "A memória compartilhada dos seus agentes de IA. Gratuito e de código aberto."
+    "The shared memory for your AI agents. Free and open source.": "A memória compartilhada dos seus agentes de IA. Gratuito e de código aberto.",
+    "The problem": "O problema",
+    "Sources connected": "Fontes conectadas",
+    "Agents supported": "Agentes compatíveis",
+    "Plans or paywalls": "Planos ou paywalls"
 }

@@ -332,3 +332,11 @@
         transition: none;
     }
 }
+
+.landing-dots {
+    background-image: radial-gradient(
+        color-mix(in oklab, var(--foreground) 12%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 22px 22px;
+}
