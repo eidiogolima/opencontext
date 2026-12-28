@@ -76,7 +76,7 @@ defineProps<{
                     >
                         {{
                             trans('Created :date', {
-                                date: formatLongDate(base.created_at),
+                                date: formatLongDate(base.created_at.slice(0, 10)),
                             })
                         }}
                     </p>
