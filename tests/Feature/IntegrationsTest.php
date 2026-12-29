@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\ApiToken;
+use App\Models\ContextBase;
+use App\Models\OauthClient;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+it('requires login', function () {
+    $this->get('/integrations')->assertRedirect('/login');
+});
+
+it('lists only the oauth connections of the user', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    [$mine] = ApiToken::issue($user, 'OAuth: Claude');
+    $mine->update(['oauth_client_id' => 'client-1']);
+    ApiToken::issue($user, 'Manual token');
+    [$theirs] = ApiToken::issue($other, 'OAuth: Cursor');
+    $theirs->update(['oauth_client_id' => 'client-2']);
+
+    $this->actingAs($user)->get('/integrations')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('integrations/Index')
+            ->has('connections', 1)
+            ->where('connections.0.name', 'Claude')
+            ->where('mcpUrl', url('/api/mcp')));
+});
+
+it('seeds sample context for a user only once', function () {
+    $user = User::factory()->create(['email' => 'seed@example.com']);
+
+    $this->artisan('context:seed-sample', ['email' => 'seed@example.com'])->assertSuccessful();
+
+    expect(ContextBase::where('user_id', $user->id)->count())->toBe(2);
+
+    $this->artisan('context:seed-sample', ['email' => 'seed@example.com'])->assertSuccessful();
+
+    expect(ContextBase::where('user_id', $user->id)->count())->toBe(2);
+    expect(ContextBase::where('name', 'Exemplo: Handbook da empresa')->first()->contextNodes()->count())->toBe(8);
+});
+
+it('fails for an unknown user', function () {
+    $this->artisan('context:seed-sample', ['email' => 'nobody@example.com'])->assertFailed();
+});

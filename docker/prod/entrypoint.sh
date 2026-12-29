@@ -59,6 +59,16 @@ if [ -n "$ADMIN_EMAIL" ]; then
     php /var/www/html/artisan users:create-admin "$ADMIN_EMAIL" ${ADMIN_PASSWORD:+--password="$ADMIN_PASSWORD"} ${ADMIN_RESET_PASSWORD:+--reset-password} --no-interaction || true
 fi
 
+# ── Dados de exemplo (uma única vez): cria bases de exemplo para o admin ─────
+# O marcador fica em storage (volume persistente) para não recriar após o usuário apagar.
+if [ -n "$ADMIN_EMAIL" ] && [ ! -f /var/www/html/storage/app/.sample-seeded ]; then
+    echo "→ Criando dados de exemplo para $ADMIN_EMAIL..."
+    if php /var/www/html/artisan context:seed-sample "$ADMIN_EMAIL" --no-interaction; then
+        mkdir -p /var/www/html/storage/app
+        touch /var/www/html/storage/app/.sample-seeded
+    fi
+fi
+
 # ── Cache de config, rotas e views ────────────────────────────────────────────
 echo "→ Gerando caches de produção..."
 php /var/www/html/artisan optimize --no-interaction

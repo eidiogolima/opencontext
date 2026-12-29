@@ -13,7 +13,8 @@ import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
 import { dashboard } from '@/routes';
 import { index as contextBasesIndex } from '@/routes/context-bases';
-import { index as integrationsIndex } from '@/routes/admin/integrations';
+import { index as adminIntegrationsIndex } from '@/routes/admin/integrations';
+import { index as integrationsIndex } from '@/routes/integrations';
 import { index as emailTemplatesIndex } from '@/routes/admin/email-templates';
 import { index as errorLogsIndex } from '@/routes/admin/error-logs';
 import { index as usersIndex } from '@/routes/admin/users';
@@ -32,6 +33,7 @@ export function useMainNavigation(): ComputedRef<NavItem[]> {
             icon: Library,
         },
         { title: 'Teams', href: teamsIndex(), icon: UsersRound },
+        { title: 'Integrations', href: integrationsIndex(), icon: Plug },
         {
             title: 'Notifications',
             href: notificationsIndex(),
@@ -47,7 +49,7 @@ export function useAdminNavigation(): ComputedRef<NavItem[]> {
     return computed(() => [
         { title: 'Users', href: usersIndex(), icon: Users },
         { title: 'Email templates', href: emailTemplatesIndex(), icon: Mail },
-        { title: 'Integrations', href: integrationsIndex(), icon: Plug },
+        { title: 'Integrations', href: adminIntegrationsIndex(), icon: Plug },
         {
             title: 'Error logs',
             href: errorLogsIndex(),

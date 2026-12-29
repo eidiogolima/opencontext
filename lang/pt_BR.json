@@ -854,5 +854,18 @@
     "Create a base": "Criar uma base",
     ":documents documents · :chunks passages": ":documents documentos · :chunks trechos",
     "Searches by you and your agents will show up here.": "As buscas suas e dos seus agentes aparecerão aqui.",
-    "no result": "sem resultado"
+    "no result": "sem resultado",
+    "Connect AI agents to your context through MCP. Sign-in uses OAuth: no token to copy.": "Conecte agentes de IA ao seu contexto via MCP. O acesso usa OAuth: sem token para copiar.",
+    "MCP server URL": "URL do servidor MCP",
+    "Add an MCP client with OAuth": "Adicionar um cliente MCP com OAuth",
+    "Add the server URL to your client (below).": "Adicione a URL do servidor no seu cliente (abaixo).",
+    "The client registers itself and opens a consent screen here.": "O cliente se registra sozinho e abre uma tela de consentimento aqui.",
+    "Review the access and click Allow.": "Confira o acesso e clique em Permitir.",
+    "The app shows up in the list below, where you can disconnect it.": "O app aparece na lista abaixo, onde você pode desconectá-lo.",
+    "OAuth discovery URLs": "URLs de descoberta OAuth",
+    "Connected apps": "Apps conectados",
+    "No app connected through OAuth yet.": "Nenhum app conectado via OAuth ainda.",
+    "Disconnect": "Desconectar",
+    "Disconnect this app?": "Desconectar este app?",
+    "Prefer a manual token? Create one in settings.": "Prefere um token manual? Crie nas configurações."
 }
