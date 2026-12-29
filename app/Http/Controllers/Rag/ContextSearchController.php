@@ -33,7 +33,7 @@ class ContextSearchController extends Controller
             ->update(['index_status' => 'pending', 'index_error' => null]);
 
         foreach ($nodes as $node) {
-            IndexContextNodeJob::queue($node, force: true);
+            IndexContextNodeJob::enqueue($node, force: true);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.rag.reindex_started')]);

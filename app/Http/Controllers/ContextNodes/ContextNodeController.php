@@ -79,7 +79,7 @@ class ContextNodeController extends Controller
         $contextNode->update(['name' => $request->string('name')->toString()]);
 
         if ($contextNode->type === ContextNodeType::Page) {
-            IndexContextNodeJob::queue($contextNode);
+            IndexContextNodeJob::enqueue($contextNode);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.context_node.renamed')]);
@@ -112,7 +112,7 @@ class ContextNodeController extends Controller
             'content' => $sanitize->handle($content),
         ], fn ($value) => $value !== null));
 
-        IndexContextNodeJob::queue($contextNode);
+        IndexContextNodeJob::enqueue($contextNode);
 
         return back();
     }

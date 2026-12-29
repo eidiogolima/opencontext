@@ -11,6 +11,7 @@ use App\Models\ContextChunk;
 use App\Models\ContextNode;
 use App\Models\ContextQuery;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -102,7 +103,7 @@ class BuildDashboardAction
      *
      * @return array<int, int>
      */
-    private function documentsGrowth(User $user, Carbon $today): array
+    private function documentsGrowth(User $user, CarbonInterface $today): array
     {
         $bars = [];
 
@@ -121,7 +122,7 @@ class BuildDashboardAction
     /**
      * @return array<int, array{name: string, queries: int, channel: string, last_used_at: string|null}>
      */
-    private function agents(User $user, Carbon $from): array
+    private function agents(User $user, CarbonInterface $from): array
     {
         $rows = ContextQuery::query()
             ->where('user_id', $user->id)

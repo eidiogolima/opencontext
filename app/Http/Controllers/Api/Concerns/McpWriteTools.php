@@ -247,7 +247,7 @@ trait McpWriteTools
         }
 
         if ($type === ContextNodeType::Page) {
-            IndexContextNodeJob::queue($node);
+            IndexContextNodeJob::enqueue($node);
         }
 
         return $this->toolText(ucfirst($type->value)." created. id: {$node->id}, name: {$node->name}");
@@ -307,7 +307,7 @@ trait McpWriteTools
         }
 
         $node->update($data);
-        IndexContextNodeJob::queue($node);
+        IndexContextNodeJob::enqueue($node);
 
         return $this->toolText("Page {$node->id} updated (".count($blocks).' blocks).');
     }
@@ -333,7 +333,7 @@ trait McpWriteTools
         $node->update(['name' => $name]);
 
         if ($node->type === ContextNodeType::Page) {
-            IndexContextNodeJob::queue($node);
+            IndexContextNodeJob::enqueue($node);
         }
 
         return $this->toolText("Item {$node->id} renamed to {$name}.");
@@ -447,7 +447,7 @@ trait McpWriteTools
             'index_status' => 'pending',
         ]);
 
-        IndexContextNodeJob::queue($node);
+        IndexContextNodeJob::enqueue($node);
 
         return $this->toolText("File uploaded. id: {$node->id}, name: {$node->name}");
     }
@@ -465,7 +465,7 @@ trait McpWriteTools
                 return $this->toolError('Document not found.');
             }
 
-            IndexContextNodeJob::queue($node, true);
+            IndexContextNodeJob::enqueue($node, true);
 
             return $this->toolText("Document {$node->id} will be indexed again.");
         }
@@ -478,7 +478,7 @@ trait McpWriteTools
 
         $nodes = $base->contextNodes()->where('type', '!=', ContextNodeType::Folder->value)->get();
         foreach ($nodes as $node) {
-            IndexContextNodeJob::queue($node, true);
+            IndexContextNodeJob::enqueue($node, true);
         }
 
         return $this->toolText("{$nodes->count()} documents will be indexed again.");

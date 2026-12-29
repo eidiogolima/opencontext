@@ -33,7 +33,7 @@ class IndexContextNodeJob implements ShouldBeUniqueUntilProcessing, ShouldQueue
         return $this->nodeId.':'.(int) $this->force;
     }
 
-    public static function queue(ContextNode $node, bool $force = false): void
+    public static function enqueue(ContextNode $node, bool $force = false): void
     {
         dispatch(new self($node->id, $force));
     }

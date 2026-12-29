@@ -36,7 +36,7 @@ class UploadContextFilesAction
             ]);
 
             // Indexing runs on the queue worker so large files do not slow the upload down.
-            IndexContextNodeJob::queue($node);
+            IndexContextNodeJob::enqueue($node);
         }
 
         return count($files);
