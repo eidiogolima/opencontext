@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Rag;
 
 use App\Jobs\IndexContextNodeJob;
-use App\Actions\Rag\SearchContextAction;
+use App\Actions\Rag\RunLoggedSearchAction;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContextBases\ShowContextBaseRequest;
@@ -17,11 +17,11 @@ use Inertia\Inertia;
 
 class ContextSearchController extends Controller
 {
-    public function search(ShowContextBaseRequest $request, ContextBase $contextBase, SearchContextAction $search): JsonResponse
+    public function search(ShowContextBaseRequest $request, ContextBase $contextBase, RunLoggedSearchAction $search): JsonResponse
     {
         $query = $request->string('q')->toString();
 
-        return response()->json($search->handle($request->user(), mb_substr($query, 0, 500), $contextBase, 10));
+        return response()->json($search->handle($request->user(), mb_substr($query, 0, 500), $contextBase, 10, 'web', $request));
     }
 
     public function reindex(ContextNodeRequest $request, ContextBase $contextBase): RedirectResponse

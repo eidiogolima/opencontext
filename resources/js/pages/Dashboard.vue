@@ -1,10 +1,58 @@
 <script setup lang="ts">
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { BookOpen, Quote, Sparkles } from '@lucide/vue';
 import { computed } from 'vue';
+import ContextBaseController from '@/actions/App/Http/Controllers/ContextBases/ContextBaseController';
 import PageContainer from '@/components/PageContainer.vue';
-import { trans } from '@/lib/translation';
+import { contextBaseColorHex } from '@/lib/contextBaseColors';
+import type { ContextBaseColor } from '@/types/context-base';
+import { currentLanguageTag, trans } from '@/lib/translation';
 import { dashboard } from '@/routes';
+import { index as apiTokens } from '@/routes/api-tokens';
+import { index as contextBasesIndex } from '@/routes/context-bases';
+
+type Day = { date: string; total: number; hits: number };
+
+const props = defineProps<{
+    stats: {
+        queries: { value: number; previous: number; bars: number[] };
+        sources: {
+            value: number;
+            documents: number;
+            pending: number;
+            failed: number;
+            bars: number[];
+        };
+        answered: { value: number | null; bars: number[] };
+    };
+    series: Day[];
+    agents: {
+        name: string;
+        queries: number;
+        channel: string;
+        last_used_at: string | null;
+    }[];
+    sources: {
+        id: number;
+        name: string;
+        color: string;
+        documents: number;
+        chunks: number;
+        pending: number;
+        failed: number;
+        last_indexed_at: string | null;
+    }[];
+    activity: {
+        id: number;
+        agent: string;
+        channel: string;
+        query: string;
+        source: string | null;
+        results: number;
+        at: string | null;
+    }[];
+    totals: { bases: number; tokens: number };
+}>();
 
 defineOptions({
     layout: {
@@ -32,42 +80,108 @@ const greeting = computed(() => {
     return hour < 18 ? trans('Good afternoon') : trans('Good evening');
 });
 
-// Sample data only: sources, agents and queries are not built yet.
-const stats = [
+const subtitle = computed(() => {
+    if (props.stats.queries.value > 0) {
+        return trans('Your agents are in sync.');
+    }
+
+    return props.totals.bases === 0
+        ? trans('Create a context base to get started.')
+        : trans('No queries yet. Connect an agent to see it here.');
+});
+
+function relativeTime(iso: string | null): string {
+    if (iso === null) {
+        return '';
+    }
+
+    const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+    const formatter = new Intl.RelativeTimeFormat(currentLanguageTag(), {
+        numeric: 'auto',
+    });
+    const units: [Intl.RelativeTimeFormatUnit, number][] = [
+        ['day', 86400],
+        ['hour', 3600],
+        ['minute', 60],
+    ];
+
+    for (const [unit, size] of units) {
+        if (Math.abs(seconds) >= size) {
+            return formatter.format(Math.round(seconds / size), unit);
+        }
+    }
+
+    return formatter.format(Math.min(seconds, 0), 'second');
+}
+
+const queriesNote = computed(() => {
+    const { value, previous } = props.stats.queries;
+
+    if (previous === 0) {
+        return trans('Last 30 days');
+    }
+
+    const change = Math.round(((value - previous) / previous) * 100);
+
+    return trans(':change% vs previous 30 days', {
+        change: (change > 0 ? '+' : '') + change,
+    });
+});
+
+const sourcesNote = computed(() => {
+    const { pending, failed, documents } = props.stats.sources;
+
+    if (pending > 0) {
+        return trans(':count waiting to be indexed', { count: pending });
+    }
+
+    if (failed > 0) {
+        return trans(':count failed to index', { count: failed });
+    }
+
+    return trans(':count documents in total', { count: documents });
+});
+
+const cards = computed(() => [
     {
         label: 'Queries',
-        value: '1,284',
-        note: '+18% vs last month',
+        value: props.stats.queries.value.toLocaleString(currentLanguageTag()),
+        note: queriesNote.value,
         card: 'bg-[#d6adf2]',
-        bars: [30, 45, 38, 60, 52, 75, 90],
+        bars: props.stats.queries.bars,
     },
     {
         label: 'Active sources',
-        value: '12',
-        note: '3 syncing now',
+        value: String(props.stats.sources.value),
+        note: sourcesNote.value,
         card: 'bg-[#5fc788]',
-        bars: [40, 40, 55, 55, 70, 70, 85],
+        bars: props.stats.sources.bars,
     },
     {
-        label: 'Cited accuracy',
-        value: '96%',
-        note: 'Answers with a source',
+        label: 'Answered queries',
+        value:
+            props.stats.answered.value === null
+                ? '-'
+                : props.stats.answered.value + '%',
+        note: trans('Searches that found a source'),
         card: 'bg-[#ff9412]',
-        bars: [80, 85, 82, 90, 92, 94, 96],
+        bars: props.stats.answered.bars,
     },
-];
+]);
 
-const series = [
-    22, 30, 26, 41, 38, 52, 47, 60, 55, 72, 66, 80, 74, 69, 85, 78, 92, 88, 101,
-    96, 110, 104, 98, 115, 121, 112, 128, 124, 136, 142,
-];
+function barHeights(bars: number[]): number[] {
+    const max = Math.max(...bars, 1);
+
+    return bars.map((bar) => Math.max(8, (bar / max) * 100));
+}
 
 const chart = computed(() => {
     const width = 600;
     const height = 180;
-    const max = Math.max(...series) * 1.1;
-    const step = width / (series.length - 1);
-    const points = series.map((value, index) => ({
+    const values = props.series.map((day) => day.total);
+    const max = Math.max(...values, 1) * 1.1;
+    const step = width / Math.max(values.length - 1, 1);
+    const points = values.map((value, index) => ({
         x: index * step,
         y: height - (value / max) * height,
     }));
@@ -75,30 +189,51 @@ const chart = computed(() => {
         .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x},${point.y}`)
         .join(' ');
 
-    return { width, height, line, area: `${line} L${width},${height} L0,${height} Z` };
+    return {
+        width,
+        height,
+        line,
+        area: `${line} L${width},${height} L0,${height} Z`,
+        empty: values.every((value) => value === 0),
+    };
 });
 
-const agents = [
-    { name: 'Claude', queries: 512, color: '#d6adf2' },
-    { name: 'Codex', queries: 341, color: '#5fc788' },
-    { name: 'Gemini', queries: 258, color: '#74b9ff' },
-    { name: 'Cursor', queries: 173, color: '#ff9412' },
-];
-const maxAgentQueries = Math.max(...agents.map((agent) => agent.queries));
+function shortDate(date: string): string {
+    return new Intl.DateTimeFormat(currentLanguageTag(), {
+        day: 'numeric',
+        month: 'short',
+    }).format(new Date(`${date}T12:00:00`));
+}
 
-const sources = [
-    { name: 'GitHub', detail: 'Repositories and issues', status: 'Synced', time: '2 min ago' },
-    { name: 'Notion', detail: 'Docs and wikis', status: 'Synced', time: '12 min ago' },
-    { name: 'Google Drive', detail: 'Documents', status: 'Syncing', time: '1 h ago' },
-    { name: 'Slack', detail: 'Team channels', status: 'Synced', time: '3 h ago' },
-];
+const palette = ['#d6adf2', '#5fc788', '#74b9ff', '#ff9412', '#ff7a7a'];
+const maxAgentQueries = computed(() =>
+    Math.max(...props.agents.map((agent) => agent.queries), 1),
+);
 
-const activity = [
-    { agent: 'Claude', question: 'How do we deploy the API?', source: 'Notion', time: '2 min ago' },
-    { agent: 'Codex', question: 'Where is billing handled?', source: 'GitHub', time: '9 min ago' },
-    { agent: 'Gemini', question: 'What did we decide about pricing?', source: 'Slack', time: '24 min ago' },
-    { agent: 'Cursor', question: 'Which service owns notifications?', source: 'GitHub', time: '1 h ago' },
-];
+function channelLabel(channel: string): string {
+    return channel === 'mcp'
+        ? 'MCP'
+        : channel === 'api'
+          ? 'API'
+          : trans('Web app');
+}
+
+function sourceStatus(source: (typeof props.sources)[number]): {
+    label: string;
+    tone: string;
+} {
+    if (source.failed > 0) {
+        return { label: trans('Needs attention'), tone: 'text-[#ff7a7a]' };
+    }
+
+    if (source.pending > 0) {
+        return { label: trans('Indexing'), tone: 'text-[#ff9412]' };
+    }
+
+    return source.documents === 0
+        ? { label: trans('Empty'), tone: 'text-muted-foreground' }
+        : { label: trans('Synced'), tone: 'text-[#5fc788]' };
+}
 </script>
 
 <template>
@@ -115,19 +250,14 @@ const activity = [
                 <p
                     class="mt-1 text-4xl font-semibold tracking-tighter text-muted-foreground md:text-6xl"
                 >
-                    {{ trans('Your agents are in sync.') }}
+                    {{ subtitle }}
                 </p>
             </div>
-            <span
-                class="rounded-full border px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase"
-            >
-                {{ trans('Sample data') }}
-            </span>
         </div>
 
         <div class="grid gap-4 md:grid-cols-3">
             <div
-                v-for="stat in stats"
+                v-for="stat in cards"
                 :key="stat.label"
                 class="flex flex-col justify-between rounded-[2rem] p-6 text-[#1a1a1a]"
                 :class="stat.card"
@@ -143,7 +273,7 @@ const activity = [
                             v-for="(bar, index) in stat.bars"
                             :key="index"
                             class="w-1.5 rounded-full bg-[#1a1a1a]/30"
-                            :style="{ height: bar + '%' }"
+                            :style="{ height: barHeights(stat.bars)[index] + '%' }"
                         />
                     </div>
                 </div>
@@ -152,7 +282,7 @@ const activity = [
                         {{ stat.value }}
                     </div>
                     <div class="mt-1 text-sm font-medium opacity-70">
-                        {{ trans(stat.note) }}
+                        {{ stat.note }}
                     </div>
                 </div>
             </div>
@@ -185,6 +315,17 @@ const activity = [
                         </linearGradient>
                     </defs>
                     <path :d="chart.area" fill="url(#oc-area)" />
+                    <rect
+                        v-for="(day, index) in series"
+                        :key="day.date"
+                        :x="(index / series.length) * chart.width"
+                        y="0"
+                        :width="chart.width / series.length"
+                        :height="chart.height"
+                        fill="transparent"
+                    >
+                        <title>{{ shortDate(day.date) }}: {{ day.total }}</title>
+                    </rect>
                     <path
                         :d="chart.line"
                         fill="none"
@@ -194,16 +335,39 @@ const activity = [
                         vector-effect="non-scaling-stroke"
                     />
                 </svg>
+                <div
+                    class="mt-2 flex justify-between text-xs text-muted-foreground"
+                >
+                    <span>{{ shortDate(series[0].date) }}</span>
+                    <span v-if="chart.empty">
+                        {{ trans('No queries in this period.') }}
+                    </span>
+                    <span>{{ shortDate(series[series.length - 1].date) }}</span>
+                </div>
             </div>
 
             <div class="rounded-[2rem] border bg-card p-6">
                 <h2 class="mb-6 text-xl font-semibold tracking-tight">
                     {{ trans('Most active agents') }}
                 </h2>
-                <ul class="space-y-5">
-                    <li v-for="agent in agents" :key="agent.name">
+                <div v-if="agents.length === 0" class="text-sm text-muted-foreground">
+                    {{ trans('No agent has queried your bases yet.') }}
+                    <Link
+                        :href="apiTokens()"
+                        class="font-medium text-[#d6adf2] underline-offset-4 hover:underline"
+                    >
+                        {{ trans('Create an API token') }}
+                    </Link>
+                </div>
+                <ul v-else class="space-y-5">
+                    <li v-for="(agent, index) in agents" :key="agent.name + agent.channel">
                         <div class="mb-2 flex items-center justify-between text-sm">
-                            <span class="font-medium">{{ agent.name }}</span>
+                            <span class="font-medium">
+                                {{ agent.name }}
+                                <span class="ml-1 font-mono text-[10px] text-muted-foreground uppercase">
+                                    {{ channelLabel(agent.channel) }}
+                                </span>
+                            </span>
                             <span class="font-mono text-muted-foreground">
                                 {{ agent.queries }}
                             </span>
@@ -215,7 +379,7 @@ const activity = [
                                     width:
                                         (agent.queries / maxAgentQueries) * 100 +
                                         '%',
-                                    backgroundColor: agent.color,
+                                    backgroundColor: palette[index % palette.length],
                                 }"
                             />
                         </div>
@@ -229,38 +393,47 @@ const activity = [
                 <h2 class="mb-4 text-xl font-semibold tracking-tight">
                     {{ trans('Connected sources') }}
                 </h2>
-                <ul class="divide-y divide-white/10">
-                    <li
-                        v-for="source in sources"
-                        :key="source.name"
-                        class="flex items-center gap-4 py-3"
+                <div v-if="sources.length === 0" class="text-sm text-muted-foreground">
+                    {{ trans('You have no context bases yet.') }}
+                    <Link
+                        :href="contextBasesIndex()"
+                        class="font-medium text-[#d6adf2] underline-offset-4 hover:underline"
                     >
-                        <span
-                            class="flex size-10 items-center justify-center rounded-full bg-[#262628]"
+                        {{ trans('Create a base') }}
+                    </Link>
+                </div>
+                <ul v-else class="divide-y divide-white/10">
+                    <li v-for="source in sources" :key="source.id">
+                        <Link
+                            :href="ContextBaseController.show.url(source.id)"
+                            class="flex items-center gap-4 py-3"
                         >
-                            <BookOpen class="size-4 text-[#d6adf2]" />
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-medium">{{ source.name }}</div>
-                            <div class="truncate text-sm text-muted-foreground">
-                                {{ trans(source.detail) }}
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <div
-                                class="font-mono text-[11px] font-bold tracking-wider uppercase"
-                                :class="
-                                    source.status === 'Synced'
-                                        ? 'text-[#5fc788]'
-                                        : 'text-[#ff9412]'
-                                "
+                            <span
+                                class="flex size-10 items-center justify-center rounded-full bg-[#262628]"
                             >
-                                {{ trans(source.status) }}
+                                <BookOpen
+                                    class="size-4"
+                                    :style="{ color: contextBaseColorHex[source.color as ContextBaseColor] }"
+                                />
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate font-medium">{{ source.name }}</div>
+                                <div class="truncate text-sm text-muted-foreground">
+                                    {{ trans(':documents documents · :chunks passages', { documents: source.documents, chunks: source.chunks }) }}
+                                </div>
                             </div>
-                            <div class="text-xs text-muted-foreground">
-                                {{ trans(source.time) }}
+                            <div class="text-right">
+                                <div
+                                    class="font-mono text-[11px] font-bold tracking-wider uppercase"
+                                    :class="sourceStatus(source).tone"
+                                >
+                                    {{ sourceStatus(source).label }}
+                                </div>
+                                <div class="text-xs text-muted-foreground">
+                                    {{ relativeTime(source.last_indexed_at) }}
+                                </div>
                             </div>
-                        </div>
+                        </Link>
                     </li>
                 </ul>
             </div>
@@ -269,10 +442,13 @@ const activity = [
                 <h2 class="mb-4 text-xl font-semibold tracking-tight">
                     {{ trans('Recent activity') }}
                 </h2>
-                <ul class="divide-y divide-white/10">
+                <div v-if="activity.length === 0" class="text-sm text-muted-foreground">
+                    {{ trans('Searches by you and your agents will show up here.') }}
+                </div>
+                <ul v-else class="divide-y divide-white/10">
                     <li
                         v-for="item in activity"
-                        :key="item.question"
+                        :key="item.id"
                         class="flex items-start gap-4 py-3"
                     >
                         <span
@@ -281,16 +457,18 @@ const activity = [
                             <Quote class="size-4 text-[#ff9412]" />
                         </span>
                         <div class="min-w-0 flex-1">
-                            <div class="font-medium">
-                                {{ trans(item.question) }}
-                            </div>
-                            <div class="text-sm text-muted-foreground">
+                            <div class="truncate font-medium">{{ item.query }}</div>
+                            <div class="truncate text-sm text-muted-foreground">
                                 {{ item.agent }} ·
-                                {{ trans('cited :source', { source: item.source }) }}
+                                {{
+                                    item.source
+                                        ? trans('cited :source', { source: item.source })
+                                        : trans('no result')
+                                }}
                             </div>
                         </div>
-                        <span class="text-xs text-muted-foreground">
-                            {{ trans(item.time) }}
+                        <span class="shrink-0 text-xs text-muted-foreground">
+                            {{ relativeTime(item.at) }}
                         </span>
                     </li>
                 </ul>

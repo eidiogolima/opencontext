@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\Rag\SearchContextAction;
+use App\Actions\Rag\RunLoggedSearchAction;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Controller;
 use App\Models\ContextBase;
@@ -54,7 +54,7 @@ class ContextApiController extends Controller
         ]);
     }
 
-    public function search(Request $request, SearchContextAction $search): JsonResponse
+    public function search(Request $request, RunLoggedSearchAction $search): JsonResponse
     {
         $data = $request->validate([
             'query' => ['required', 'string', 'max:500'],
@@ -70,6 +70,6 @@ class ContextApiController extends Controller
             abort_if($base === null, 404, 'Context base not found.');
         }
 
-        return response()->json($search->handle($request->user(), $data['query'], $base, $data['limit'] ?? null));
+        return response()->json($search->handle($request->user(), $data['query'], $base, $data['limit'] ?? null, 'api', $request));
     }
 }

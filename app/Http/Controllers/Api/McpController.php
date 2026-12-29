@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\Rag\SearchContextAction;
+use App\Actions\Rag\RunLoggedSearchAction;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Api\Concerns\McpWriteTools;
 use App\Http\Controllers\Controller;
@@ -30,7 +30,7 @@ class McpController extends Controller
 
     private const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
-    public function __construct(private readonly SearchContextAction $search) {}
+    public function __construct(private readonly RunLoggedSearchAction $search) {}
 
     public function handle(Request $request): JsonResponse|Response
     {
@@ -208,7 +208,7 @@ class McpController extends Controller
             }
         }
 
-        $found = $this->search->handle($user, Str::limit($query, 500, ''), $base, isset($args['limit']) ? (int) $args['limit'] : null);
+        $found = $this->search->handle($user, Str::limit($query, 500, ''), $base, isset($args['limit']) ? (int) $args['limit'] : null, 'mcp', request());
 
         if ($found['results'] === []) {
             return $this->toolText('No passages found.');
