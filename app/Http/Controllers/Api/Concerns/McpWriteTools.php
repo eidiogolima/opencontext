@@ -505,7 +505,37 @@ trait McpWriteTools
             $blocks[] = ['id' => bin2hex(random_bytes(6)), 'type' => $type, 'text' => $text, 'checked' => $checked];
         };
 
-        foreach ($lines as $line) {
+        $tableHeader = null;
+
+        foreach ($lines as $index => $line) {
+            if ($code === null && $this->isTableRow($line)) {
+                $cells = $this->tableCells($line);
+
+                if ($this->isTableSeparator($line)) {
+                    continue;
+                }
+
+                if ($tableHeader === null && isset($lines[$index + 1]) && $this->isTableSeparator($lines[$index + 1])) {
+                    $tableHeader = $cells;
+                    $add('paragraph', implode(' · ', array_map(fn (string $cell): string => '<b>'.$this->inline($cell).'</b>', $cells)));
+
+                    continue;
+                }
+
+                $parts = [];
+
+                foreach ($cells as $i => $cell) {
+                    $label = $i > 0 && isset($tableHeader[$i]) ? $this->inline($tableHeader[$i]).': ' : '';
+                    $parts[] = $i === 0 ? '<b>'.$this->inline($cell).'</b>' : $label.$this->inline($cell);
+                }
+
+                $add('bullet', implode(' — ', $parts));
+
+                continue;
+            }
+
+            $tableHeader = null;
+
             if (str_starts_with(ltrim($line), '```')) {
                 if ($code === null) {
                     $code = [];
@@ -555,6 +585,26 @@ trait McpWriteTools
         }
 
         return app(SanitizeBlocksAction::class)->handle($blocks);
+    }
+
+    private function isTableRow(string $line): bool
+    {
+        $trimmed = trim($line);
+
+        return strlen($trimmed) > 2 && str_starts_with($trimmed, '|') && str_ends_with($trimmed, '|');
+    }
+
+    private function isTableSeparator(string $line): bool
+    {
+        return $this->isTableRow($line) && preg_match('/^\|[\s:|-]+\|$/', trim($line)) === 1 && str_contains($line, '-');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function tableCells(string $line): array
+    {
+        return array_map('trim', explode('|', substr(trim($line), 1, -1)));
     }
 
     private function inline(string $text): string

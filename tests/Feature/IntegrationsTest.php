@@ -47,3 +47,22 @@ it('seeds sample context for a user only once', function () {
 it('fails for an unknown user', function () {
     $this->artisan('context:seed-sample', ['email' => 'nobody@example.com'])->assertFailed();
 });
+
+it('turns markdown tables into readable lists', function () {
+    $user = User::factory()->create();
+    [$token, $plain] = ApiToken::issue($user, 'Agent');
+    $base = ContextBase::factory()->create(['user_id' => $user->id]);
+
+    $md = "# Repos\n\n| Repo | O que é | Stack |\n|---|---|---|\n| `app` | Painel | Laravel |\n";
+
+    $this->withToken($plain)->postJson('/api/mcp', [
+        'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
+        'params' => ['name' => 'create_page', 'arguments' => ['base_id' => $base->id, 'name' => 'T', 'markdown' => $md]],
+    ])->assertOk();
+
+    $text = collect($base->contextNodes()->first()->content)->pluck('text')->implode("\n");
+
+    expect($text)->not->toContain('|---')
+        ->and($text)->toContain('O que é: Painel')
+        ->and($text)->toContain('Stack: Laravel');
+});
