@@ -6,12 +6,14 @@ namespace App\Http\Controllers\ContextNodes;
 
 use App\Actions\ContextNodes\CreateContextNodeAction;
 use App\Actions\ContextNodes\DeleteContextNodeAction;
+use App\Actions\ContextNodes\MoveContextNodeAction;
 use App\Actions\ContextNodes\SanitizeBlocksAction;
 use App\Actions\ContextNodes\UploadContextFilesAction;
-use App\Actions\Rag\IndexContextNodeAction;
+use App\Jobs\IndexContextNodeJob;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContextNodes\ContextNodeRequest;
+use App\Http\Requests\ContextNodes\MoveContextNodeRequest;
 use App\Http\Requests\ContextNodes\StoreContextNodeRequest;
 use App\Http\Requests\ContextNodes\UpdateContextNodeContentRequest;
 use App\Http\Requests\ContextNodes\UpdateContextNodeRequest;
@@ -72,12 +74,12 @@ class ContextNodeController extends Controller
         ]);
     }
 
-    public function update(UpdateContextNodeRequest $request, ContextBase $contextBase, ContextNode $contextNode, IndexContextNodeAction $indexNode): RedirectResponse
+    public function update(UpdateContextNodeRequest $request, ContextBase $contextBase, ContextNode $contextNode): RedirectResponse
     {
         $contextNode->update(['name' => $request->string('name')->toString()]);
 
         if ($contextNode->type === ContextNodeType::Page) {
-            defer(fn () => $indexNode->handle($contextNode->refresh()));
+            IndexContextNodeJob::queue($contextNode);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.context_node.renamed')]);
@@ -85,7 +87,20 @@ class ContextNodeController extends Controller
         return back();
     }
 
-    public function content(UpdateContextNodeContentRequest $request, ContextBase $contextBase, ContextNode $contextNode, SanitizeBlocksAction $sanitize, IndexContextNodeAction $indexNode): RedirectResponse
+    public function move(MoveContextNodeRequest $request, ContextBase $contextBase, ContextNode $contextNode, MoveContextNodeAction $moveNode): RedirectResponse
+    {
+        if (! $moveNode->handle($contextNode, $request->parentId())) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('messages.context_node.move_invalid')]);
+
+            return back();
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.context_node.moved')]);
+
+        return back();
+    }
+
+    public function content(UpdateContextNodeContentRequest $request, ContextBase $contextBase, ContextNode $contextNode, SanitizeBlocksAction $sanitize): RedirectResponse
     {
         abort_unless($contextNode->type === ContextNodeType::Page, 404);
 
@@ -97,7 +112,7 @@ class ContextNodeController extends Controller
             'content' => $sanitize->handle($content),
         ], fn ($value) => $value !== null));
 
-        defer(fn () => $indexNode->handle($contextNode->refresh()));
+        IndexContextNodeJob::queue($contextNode);
 
         return back();
     }

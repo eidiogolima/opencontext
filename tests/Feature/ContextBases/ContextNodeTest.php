@@ -197,3 +197,61 @@ test('nodes from another base cannot be reached through this one', function () {
         ->delete(route('context-bases.nodes.destroy', [$this->base, $node]))
         ->assertNotFound();
 });
+
+test('owners can move items between folders and back to the top level', function () {
+    $one = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'name' => 'One']);
+    $two = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'name' => 'Two', 'parent_id' => $one->id]);
+    $page = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'type' => ContextNodeType::Page, 'name' => 'P', 'content' => []]);
+
+    $this->actingAs($this->user)
+        ->put(route('context-bases.nodes.move', [$this->base, $page]), ['parent_id' => $two->id])
+        ->assertRedirect();
+    expect($page->refresh()->parent_id)->toBe($two->id);
+
+    $this->actingAs($this->user)
+        ->put(route('context-bases.nodes.move', [$this->base, $page]), ['parent_id' => null])
+        ->assertRedirect();
+    expect($page->refresh()->parent_id)->toBeNull();
+});
+
+test('a folder cannot be moved into itself or its subfolders', function () {
+    $one = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'name' => 'One']);
+    $two = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'name' => 'Two', 'parent_id' => $one->id]);
+
+    foreach ([$one->id, $two->id] as $target) {
+        $this->actingAs($this->user)
+            ->put(route('context-bases.nodes.move', [$this->base, $one]), ['parent_id' => $target])
+            ->assertRedirect();
+    }
+
+    expect($one->refresh()->parent_id)->toBeNull();
+});
+
+test('moving needs a folder of the same base and an owner', function () {
+    $other = ContextBase::factory()->create(['user_id' => $this->user->id]);
+    $foreign = ContextNode::factory()->create(['context_base_id' => $other->id]);
+    $page = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'type' => ContextNodeType::Page, 'name' => 'P', 'content' => []]);
+
+    $this->actingAs($this->user)
+        ->put(route('context-bases.nodes.move', [$this->base, $page]), ['parent_id' => $foreign->id])
+        ->assertUnprocessable();
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('context-bases.nodes.move', [$this->base, $page]), ['parent_id' => null])
+        ->assertForbidden();
+});
+
+test('uploads and edits queue the indexing instead of running it in the request', function () {
+    \Illuminate\Support\Facades\Queue::fake();
+
+    $this->actingAs($this->user)
+        ->post(route('context-bases.nodes.upload', $this->base), ['files' => [UploadedFile::fake()->create('notes.txt', 5, 'text/plain')]])
+        ->assertRedirect();
+
+    $page = ContextNode::factory()->create(['context_base_id' => $this->base->id, 'type' => ContextNodeType::Page, 'name' => 'P', 'content' => []]);
+    $this->actingAs($this->user)
+        ->put(route('context-bases.nodes.content', [$this->base, $page]), ['content' => [['type' => 'paragraph', 'text' => 'Hello']]])
+        ->assertRedirect();
+
+    \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\IndexContextNodeJob::class, 2);
+});

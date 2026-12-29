@@ -3,6 +3,7 @@ import {
     Bold,
     CheckSquare,
     Code,
+    GripVertical,
     Heading1,
     Heading2,
     Heading3,
@@ -47,6 +48,79 @@ const commands = computed<Command[]>(() => [
     { type: 'code', label: trans('Code'), hint: 'code', icon: Terminal },
     { type: 'divider', label: trans('Divider'), hint: 'divider line hr', icon: Minus },
 ]);
+
+const dragId = ref<string | null>(null);
+const dropTarget = ref<{ id: string; position: 'before' | 'after' } | null>(null);
+
+function onDragStart(event: DragEvent, block: ContextBlock) {
+    dragId.value = block.id;
+
+    if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', block.id);
+        const row = (event.currentTarget as HTMLElement).closest('[data-test="editor-block"]');
+
+        if (row) {
+            event.dataTransfer.setDragImage(row, 0, 0);
+        }
+    }
+}
+
+function onDragOver(event: DragEvent, block: ContextBlock) {
+    if (dragId.value === null) {
+        return;
+    }
+
+    event.preventDefault();
+
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+    }
+
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    dropTarget.value = {
+        id: block.id,
+        position: event.clientY < rect.top + rect.height / 2 ? 'before' : 'after',
+    };
+}
+
+function endDrag() {
+    dragId.value = null;
+    dropTarget.value = null;
+}
+
+function onDrop() {
+    if (dragId.value !== null && dropTarget.value !== null) {
+        moveBlock(dragId.value, dropTarget.value.id, dropTarget.value.position);
+    }
+
+    endDrag();
+}
+
+function moveBlock(id: string, targetId: string, position: 'before' | 'after') {
+    if (id === targetId) {
+        return;
+    }
+
+    const from = indexOfBlock(id);
+
+    if (from === -1) {
+        return;
+    }
+
+    const [item] = blocks.value.splice(from, 1);
+    const target = indexOfBlock(targetId);
+    blocks.value.splice(position === 'after' ? target + 1 : target, 0, item);
+}
+
+function shift(block: ContextBlock, step: -1 | 1) {
+    const target = blocks.value[indexOfBlock(block.id) + step];
+
+    if (target) {
+        moveBlock(block.id, target.id, step === 1 ? 'after' : 'before');
+        focusBlock(block.id, 'end');
+    }
+}
 
 const editors = new Map<string, InstanceType<typeof EditableBlock>>();
 const slash = ref<{ id: string; query: string; index: number } | null>(null);
@@ -318,6 +392,13 @@ function onKeydown(event: KeyboardEvent, block: ContextBlock) {
         return;
     }
 
+    if (mod && event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        event.preventDefault();
+        shift(block, event.key === 'ArrowUp' ? -1 : 1);
+
+        return;
+    }
+
     if (event.key === 'Enter') {
         if (event.shiftKey || block.type === 'code') {
             event.preventDefault();
@@ -527,10 +608,20 @@ const textClasses: Partial<Record<ContextBlockType, string>> = {
             v-for="(block, index) in blocks"
             :key="block.id"
             class="group relative flex items-start gap-1"
+            :class="[
+                dragId === block.id ? 'opacity-40' : '',
+                dropTarget?.id === block.id && dragId !== block.id
+                    ? dropTarget.position === 'before'
+                        ? 'shadow-[0_-2px_0_0_#d6adf2]'
+                        : 'shadow-[0_2px_0_0_#d6adf2]'
+                    : '',
+            ]"
             data-test="editor-block"
+            @dragover="onDragOver($event, block)"
+            @drop.prevent="onDrop"
         >
             <div
-                class="flex w-14 shrink-0 justify-end gap-0.5 pt-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                class="flex w-[4.5rem] shrink-0 justify-end gap-0.5 pt-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
             >
                 <button
                     type="button"
@@ -540,6 +631,18 @@ const textClasses: Partial<Record<ContextBlockType, string>> = {
                     @click="addAfter(block)"
                 >
                     <Plus class="size-4" />
+                </button>
+                <button
+                    type="button"
+                    draggable="true"
+                    class="flex size-6 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                    :title="trans('Drag to move')"
+                    :aria-label="trans('Drag to move')"
+                    data-test="block-drag-handle"
+                    @dragstart="onDragStart($event, block)"
+                    @dragend="endDrag"
+                >
+                    <GripVertical class="size-4" />
                 </button>
                 <button
                     type="button"

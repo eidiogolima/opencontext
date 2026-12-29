@@ -27,6 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::post('upload', [ContextNodeController::class, 'upload'])->name('upload');
                     Route::get('{context_node}', [ContextNodeController::class, 'show'])->name('show');
                     Route::put('{context_node}', [ContextNodeController::class, 'update'])->name('update');
+                    Route::put('{context_node}/move', [ContextNodeController::class, 'move'])->name('move');
                     Route::put('{context_node}/content', [ContextNodeController::class, 'content'])->name('content');
                     Route::get('{context_node}/file', [ContextNodeController::class, 'file'])->name('file');
                     Route::delete('{context_node}', [ContextNodeController::class, 'destroy'])->name('destroy');

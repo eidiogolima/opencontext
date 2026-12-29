@@ -74,6 +74,7 @@ class ContextBaseController extends Controller
 
         return Inertia::render('context-bases/Show', [
             'rag' => $rag,
+            'folders' => $contextBase->contextNodes()->where('type', 'folder')->orderBy('name')->get(['id', 'parent_id', 'name'])->toArray(),
             'contextBase' => ContextBaseResource::make($contextBase)->resolve($request),
             'nodes' => ContextNodeResource::collection($nodes)->resolve($request),
             'folderId' => $folderId,

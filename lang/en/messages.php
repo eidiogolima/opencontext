@@ -33,6 +33,8 @@ return [
         'uploaded' => ':count file uploaded.|:count files uploaded.',
         'renamed' => 'Item renamed.',
         'deleted' => 'Item deleted.',
+        'moved' => 'Item moved.',
+        'move_invalid' => 'A folder cannot be moved into itself or its subfolders.',
     ],
     'team' => [
         'personal_name' => ":name's Team",

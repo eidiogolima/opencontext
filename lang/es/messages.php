@@ -33,6 +33,8 @@ return [
         'uploaded' => ':count archivo subido.|:count archivos subidos.',
         'renamed' => 'Elemento renombrado.',
         'deleted' => 'Elemento eliminado.',
+        'moved' => 'Elemento movido.',
+        'move_invalid' => 'Una carpeta no se puede mover dentro de sí misma ni de sus subcarpetas.',
     ],
     'team' => [
         'personal_name' => 'Equipo de :name',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\ContextNodes;
 
 use App\Enums\ContextNodeType;
-use App\Actions\Rag\IndexContextNodeAction;
+use App\Jobs\IndexContextNodeJob;
 use App\Models\ContextBase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -35,8 +35,8 @@ class UploadContextFilesAction
                 'index_status' => 'pending',
             ]);
 
-            // Indexing runs after the response so large files do not slow the upload down.
-            defer(fn () => app(IndexContextNodeAction::class)->handle($node));
+            // Indexing runs on the queue worker so large files do not slow the upload down.
+            IndexContextNodeJob::queue($node);
         }
 
         return count($files);

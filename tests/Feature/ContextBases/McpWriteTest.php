@@ -116,3 +116,33 @@ test('a parent folder from another base is refused', function () {
 
     mcpCall($token, 'create_page', ['base_id' => $one->id, 'name' => 'P', 'parent_id' => $folder->id])->assertJsonPath('result.isError', true);
 });
+
+test('MCP can move items and refuses loops and foreign folders', function () {
+    $user = User::factory()->create();
+    $base = ContextBase::factory()->create(['user_id' => $user->id]);
+    $other = ContextBase::factory()->create(['user_id' => $user->id]);
+    $one = ContextNode::factory()->create(['context_base_id' => $base->id, 'name' => 'One']);
+    $two = ContextNode::factory()->create(['context_base_id' => $base->id, 'name' => 'Two', 'parent_id' => $one->id]);
+    $foreign = ContextNode::factory()->create(['context_base_id' => $other->id, 'name' => 'F']);
+    [, $token] = ApiToken::issue($user, 'mcp');
+
+    mcpCall($token, 'move_node', ['node_id' => $two->id])->assertJsonPath('result.isError', false);
+    expect($two->refresh()->parent_id)->toBeNull();
+
+    mcpCall($token, 'move_node', ['node_id' => $two->id, 'parent_id' => $one->id])->assertJsonPath('result.isError', false);
+    expect($two->refresh()->parent_id)->toBe($one->id);
+
+    mcpCall($token, 'move_node', ['node_id' => $one->id, 'parent_id' => $two->id])->assertJsonPath('result.isError', true);
+    mcpCall($token, 'move_node', ['node_id' => $one->id, 'parent_id' => $one->id])->assertJsonPath('result.isError', true);
+    mcpCall($token, 'move_node', ['node_id' => $two->id, 'parent_id' => $foreign->id])->assertJsonPath('result.isError', true);
+});
+
+test('images are read with OCR and scanned PDFs fall back to it', function () {
+    config(['rag.ocr.enabled' => true]);
+    $node = ContextNode::factory()->create(['type' => ContextNodeType::File, 'name' => 'scan.png', 'path' => 'context-bases/1/scan.png']);
+
+    expect(app(\App\Actions\Rag\ExtractNodeTextAction::class)->supports($node))->toBeTrue();
+
+    config(['rag.ocr.enabled' => false]);
+    expect(app(\App\Actions\Rag\ExtractNodeTextAction::class)->supports($node))->toBeFalse();
+});

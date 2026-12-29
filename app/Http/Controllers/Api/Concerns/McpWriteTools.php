@@ -10,7 +10,8 @@ use App\Actions\ContextNodes\CreateContextNodeAction;
 use App\Actions\ContextNodes\DeleteContextNodeAction;
 use App\Actions\ContextNodes\SanitizeBlocksAction;
 use App\Actions\Rag\ExtractNodeTextAction;
-use App\Actions\Rag\IndexContextNodeAction;
+use App\Actions\ContextNodes\MoveContextNodeAction;
+use App\Jobs\IndexContextNodeJob;
 use App\Enums\ContextBaseColor;
 use App\Enums\ContextNodeType;
 use App\Models\ContextBase;
@@ -52,6 +53,7 @@ trait McpWriteTools
             ['name' => 'update_page', 'description' => 'Replace the whole content of a page (and optionally rename it). Read the page first to keep what should stay.', 'inputSchema' => ['type' => 'object', 'properties' => ['document_id' => $int('Page id.'), 'name' => $str('Optional new title.'), 'markdown' => $str($markdown)], 'required' => ['document_id', 'markdown']], 'annotations' => $update],
             ['name' => 'append_to_page', 'description' => 'Add content at the end of a page without changing the rest.', 'inputSchema' => ['type' => 'object', 'properties' => ['document_id' => $int('Page id.'), 'markdown' => $str($markdown)], 'required' => ['document_id', 'markdown']], 'annotations' => $write],
             ['name' => 'rename_node', 'description' => 'Rename a folder, page or file.', 'inputSchema' => ['type' => 'object', 'properties' => ['node_id' => $int('Folder, page or file id.'), 'name' => $str('New name.')], 'required' => ['node_id', 'name']], 'annotations' => $update],
+            ['name' => 'move_node', 'description' => 'Move a folder, page or file into another folder of the same base, or to the top level when parent_id is omitted.', 'inputSchema' => ['type' => 'object', 'properties' => ['node_id' => $int('Folder, page or file id.'), 'parent_id' => $int('Destination folder id. Omit for the top level.')], 'required' => ['node_id']], 'annotations' => $update],
             ['name' => 'delete_node', 'description' => 'Permanently delete a folder (with everything inside), a page or a file. Cannot be undone.', 'inputSchema' => ['type' => 'object', 'properties' => ['node_id' => $int('Folder, page or file id.')], 'required' => ['node_id']], 'annotations' => $delete],
             ['name' => 'upload_file', 'description' => 'Upload a file (pdf, txt, md, csv, json, Office or image, up to 10 MB). Give text in content or binary in content_base64.', 'inputSchema' => ['type' => 'object', 'properties' => ['base_id' => $int('Base id.'), 'name' => $str('File name with extension, e.g. notes.md.'), 'parent_id' => $int('Optional parent folder id.'), 'content' => $str('File text (for text formats).'), 'content_base64' => $str('File bytes in base64 (for any format).')], 'required' => ['base_id', 'name']], 'annotations' => $write],
             ['name' => 'reindex', 'description' => 'Index again one document or every document of a base (use after changing the embeddings settings).', 'inputSchema' => ['type' => 'object', 'properties' => ['base_id' => $int('Base id (all its documents).'), 'document_id' => $int('One document id.')]], 'annotations' => $update],
@@ -74,6 +76,7 @@ trait McpWriteTools
             'update_page' => $this->updatePageTool($user, $args, false),
             'append_to_page' => $this->updatePageTool($user, $args, true),
             'rename_node' => $this->renameNodeTool($user, $args),
+            'move_node' => $this->moveNodeTool($user, $args),
             'delete_node' => $this->deleteNodeTool($user, $args),
             'upload_file' => $this->uploadFileTool($user, $args),
             'reindex' => $this->reindexTool($user, $args),
@@ -244,7 +247,7 @@ trait McpWriteTools
         }
 
         if ($type === ContextNodeType::Page) {
-            defer(fn () => app(IndexContextNodeAction::class)->handle($node->refresh()));
+            IndexContextNodeJob::queue($node);
         }
 
         return $this->toolText(ucfirst($type->value)." created. id: {$node->id}, name: {$node->name}");
@@ -304,7 +307,7 @@ trait McpWriteTools
         }
 
         $node->update($data);
-        defer(fn () => app(IndexContextNodeAction::class)->handle($node->refresh()));
+        IndexContextNodeJob::queue($node);
 
         return $this->toolText("Page {$node->id} updated (".count($blocks).' blocks).');
     }
@@ -330,10 +333,35 @@ trait McpWriteTools
         $node->update(['name' => $name]);
 
         if ($node->type === ContextNodeType::Page) {
-            defer(fn () => app(IndexContextNodeAction::class)->handle($node->refresh()));
+            IndexContextNodeJob::queue($node);
         }
 
         return $this->toolText("Item {$node->id} renamed to {$name}.");
+    }
+
+    /**
+     * @param  array<string, mixed>  $args
+     * @return array<string, mixed>
+     */
+    private function moveNodeTool(User $user, array $args): array
+    {
+        $node = $this->ownedNode($user, $args['node_id'] ?? 0);
+
+        if ($node === null) {
+            return $this->toolError('Item not found.');
+        }
+
+        $parentId = $this->parentId($node->contextBase, $args);
+
+        if ($parentId === false) {
+            return $this->toolError('parent_id must be a folder of the same base.');
+        }
+
+        if (! app(MoveContextNodeAction::class)->handle($node, $parentId)) {
+            return $this->toolError('A folder cannot be moved into itself or into one of its subfolders.');
+        }
+
+        return $this->toolText("Item {$node->id} moved.");
     }
 
     /**
@@ -419,7 +447,7 @@ trait McpWriteTools
             'index_status' => 'pending',
         ]);
 
-        defer(fn () => app(IndexContextNodeAction::class)->handle($node));
+        IndexContextNodeJob::queue($node);
 
         return $this->toolText("File uploaded. id: {$node->id}, name: {$node->name}");
     }
@@ -437,7 +465,7 @@ trait McpWriteTools
                 return $this->toolError('Document not found.');
             }
 
-            defer(fn () => app(IndexContextNodeAction::class)->handle($node, true));
+            IndexContextNodeJob::queue($node, true);
 
             return $this->toolText("Document {$node->id} will be indexed again.");
         }
@@ -449,11 +477,9 @@ trait McpWriteTools
         }
 
         $nodes = $base->contextNodes()->where('type', '!=', ContextNodeType::Folder->value)->get();
-        defer(function () use ($nodes): void {
-            foreach ($nodes as $node) {
-                app(IndexContextNodeAction::class)->handle($node, true);
-            }
-        });
+        foreach ($nodes as $node) {
+            IndexContextNodeJob::queue($node, true);
+        }
 
         return $this->toolText("{$nodes->count()} documents will be indexed again.");
     }

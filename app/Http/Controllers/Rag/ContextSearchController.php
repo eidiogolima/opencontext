@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Rag;
 
-use App\Actions\Rag\IndexContextNodeAction;
+use App\Jobs\IndexContextNodeJob;
 use App\Actions\Rag\SearchContextAction;
 use App\Enums\ContextNodeType;
 use App\Http\Controllers\Controller;
@@ -24,7 +24,7 @@ class ContextSearchController extends Controller
         return response()->json($search->handle($request->user(), mb_substr($query, 0, 500), $contextBase, 10));
     }
 
-    public function reindex(ContextNodeRequest $request, ContextBase $contextBase, IndexContextNodeAction $indexNode): RedirectResponse
+    public function reindex(ContextNodeRequest $request, ContextBase $contextBase): RedirectResponse
     {
         $nodes = $contextBase->contextNodes()->where('type', '!=', ContextNodeType::Folder->value)->get();
 
@@ -32,11 +32,9 @@ class ContextSearchController extends Controller
             ->where('type', '!=', ContextNodeType::Folder->value)
             ->update(['index_status' => 'pending', 'index_error' => null]);
 
-        defer(function () use ($nodes, $indexNode): void {
-            foreach ($nodes as $node) {
-                $indexNode->handle($node->refresh(), force: true);
-            }
-        });
+        foreach ($nodes as $node) {
+            IndexContextNodeJob::queue($node, force: true);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.rag.reindex_started')]);
 

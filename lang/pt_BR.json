@@ -832,5 +832,8 @@
     "Signed in as :email": "Conectado como :email",
     "Allow": "Permitir",
     "Deny": "Negar",
-    "Invalid authorization request.": "Pedido de autorização inválido."
+    "Invalid authorization request.": "Pedido de autorização inválido.",
+    "Move": "Mover",
+    "Choose the folder for :name.": "Escolha a pasta de :name.",
+    "Drag to move": "Arraste para mover"
 }

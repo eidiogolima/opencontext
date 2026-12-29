@@ -33,6 +33,8 @@ return [
         'uploaded' => ':count arquivo enviado.|:count arquivos enviados.',
         'renamed' => 'Item renomeado.',
         'deleted' => 'Item excluído.',
+        'moved' => 'Item movido.',
+        'move_invalid' => 'Uma pasta não pode ser movida para dentro dela mesma ou de suas subpastas.',
     ],
     'team' => [
         'personal_name' => 'Time de :name',

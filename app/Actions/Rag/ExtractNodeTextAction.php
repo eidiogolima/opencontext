@@ -13,11 +13,13 @@ use Symfony\Component\Process\Process;
 /**
  * Turns a page or an uploaded file into plain text (markdown-like).
  *
- * Returns null when the format cannot be read (images, Office files).
+ * Returns null when the format cannot be read (Office files).
  */
 class ExtractNodeTextAction
 {
     private const TEXT_EXTENSIONS = ['txt', 'md', 'csv', 'json'];
+
+    private const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
 
     public function handle(ContextNode $node): ?string
     {
@@ -40,7 +42,9 @@ class ExtractNodeTextAction
 
         $extension = strtolower(pathinfo($node->path, PATHINFO_EXTENSION));
 
-        return $extension === 'pdf' || in_array($extension, self::TEXT_EXTENSIONS, true);
+        return $extension === 'pdf'
+            || in_array($extension, self::TEXT_EXTENSIONS, true)
+            || (in_array($extension, self::IMAGE_EXTENSIONS, true) && (bool) config('rag.ocr.enabled'));
     }
 
     private function fromPage(ContextNode $node): string
@@ -142,6 +146,10 @@ class ExtractNodeTextAction
             return $this->fromPdf($fullPath);
         }
 
+        if (in_array($extension, self::IMAGE_EXTENSIONS, true) && config('rag.ocr.enabled')) {
+            return $this->normalizeText($this->ocrImage($fullPath));
+        }
+
         if (! in_array($extension, self::TEXT_EXTENSIONS, true)) {
             return null;
         }
@@ -173,7 +181,107 @@ class ExtractNodeTextAction
         $text = $this->normalizeText(mb_strcut($process->getOutput(), 0, (int) config('rag.max_text_bytes')));
 
         // Page breaks become paragraph breaks.
-        return trim((string) preg_replace("/\f+/", "\n\n", $text));
+        $text = trim((string) preg_replace("/\f+/", "\n\n", $text));
+
+        // Almost no text: it is probably a scan, so read the pages as images.
+        if (config('rag.ocr.enabled') && mb_strlen((string) preg_replace('/\s+/u', '', $text)) < (int) config('rag.ocr.min_chars')) {
+            try {
+                $scanned = $this->ocrPdf($fullPath);
+            } catch (RuntimeException $exception) {
+                // Keep the little text there is; fail only when there is nothing at all.
+                if ($text === '') {
+                    throw $exception;
+                }
+
+                $scanned = '';
+            }
+
+            if ($scanned !== '') {
+                return $scanned;
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * Renders every page of a PDF to an image and reads it with Tesseract.
+     */
+    private function ocrPdf(string $fullPath): string
+    {
+        $directory = sys_get_temp_dir().'/oc-ocr-'.bin2hex(random_bytes(6));
+        mkdir($directory, 0700, true);
+
+        try {
+            $render = new Process([
+                (string) config('rag.ocr.pdftoppm_binary'),
+                '-r', (string) (int) config('rag.ocr.dpi'),
+                '-l', (string) (int) config('rag.ocr.max_pages'),
+                '-png', $fullPath, $directory.'/page',
+            ]);
+            $render->setTimeout((float) config('rag.ocr.page_timeout') * 5);
+            $this->run($render, 'PDF pages could not be rendered for OCR.');
+
+            $pages = glob($directory.'/page-*.png') ?: [];
+            natsort($pages);
+            $text = '';
+
+            foreach ($pages as $page) {
+                $text .= $this->ocrImage($page)."\n\n";
+
+                if (strlen($text) >= (int) config('rag.max_text_bytes')) {
+                    break;
+                }
+            }
+
+            return $this->normalizeText(mb_strcut($text, 0, (int) config('rag.max_text_bytes')));
+        } finally {
+            array_map('unlink', glob($directory.'/*') ?: []);
+            @rmdir($directory);
+        }
+    }
+
+    private function ocrImage(string $imagePath): string
+    {
+        $languages = (string) config('rag.ocr.languages');
+
+        try {
+            return $this->tesseract($imagePath, $languages);
+        } catch (RuntimeException $exception) {
+            // A missing language pack should not make the whole document fail.
+            if ($languages === 'eng') {
+                throw $exception;
+            }
+
+            return $this->tesseract($imagePath, 'eng');
+        }
+    }
+
+    private function tesseract(string $imagePath, string $languages): string
+    {
+        $process = new Process(
+            [(string) config('rag.ocr.tesseract_binary'), $imagePath, 'stdout', '-l', $languages, '--psm', '3'],
+            null,
+            ['OMP_THREAD_LIMIT' => '1'],
+        );
+        $process->setTimeout((float) config('rag.ocr.page_timeout'));
+
+        return $this->run($process, 'The text could not be read with OCR.');
+    }
+
+    private function run(Process $process, string $failure): string
+    {
+        try {
+            $process->run();
+        } catch (\Throwable $exception) {
+            throw new RuntimeException('OCR is not available on this server.', previous: $exception);
+        }
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException($process->getExitCode() === 127 ? 'OCR is not available on this server.' : $failure);
+        }
+
+        return $process->getOutput();
     }
 
     private function normalizeText(string $raw): string

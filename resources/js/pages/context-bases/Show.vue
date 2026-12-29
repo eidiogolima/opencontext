@@ -9,6 +9,7 @@ import {
     Folder,
     FolderPlus,
     Library,
+    FolderInput,
     MoreHorizontal,
     Pencil,
     RefreshCw,
@@ -17,7 +18,7 @@ import {
     Trash2,
     Upload,
 } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ContextBaseController from '@/actions/App/Http/Controllers/ContextBases/ContextBaseController';
 import ContextNodeController from '@/actions/App/Http/Controllers/ContextNodes/ContextNodeController';
 import ContextSearchController from '@/actions/App/Http/Controllers/Rag/ContextSearchController';
@@ -66,6 +67,7 @@ const props = defineProps<{
     contextBase: ContextBase;
     colors: ContextBaseColor[];
     nodes: ContextNode[];
+    folders: { id: number; parent_id: number | null; name: string }[];
     folderId: number | null;
     breadcrumbs: { id: number; name: string }[];
     rag: RagStats;
@@ -82,6 +84,109 @@ const renaming = ref<ContextNode | null>(null);
 const renameOpen = ref(false);
 const deleting = ref<ContextNode | null>(null);
 const deleteOpen = ref(false);
+
+const moving = ref<ContextNode | null>(null);
+const moveOpen = ref(false);
+const moveTarget = ref<string>('');
+const draggingId = ref<number | null>(null);
+const dropOver = ref<number | 'root' | null>(null);
+
+function folderLabel(id: number): string {
+    const names: string[] = [];
+    let current = props.folders.find((folder) => folder.id === id);
+
+    for (let guard = 0; current && guard < 50; guard++) {
+        names.unshift(current.name);
+        const parent: number | null = current.parent_id;
+        current = parent === null ? undefined : props.folders.find((folder) => folder.id === parent);
+    }
+
+    return names.join(' / ');
+}
+
+function isInside(folderId: number, ancestorId: number): boolean {
+    let current: number | null = folderId;
+
+    for (let guard = 0; current !== null && guard < 50; guard++) {
+        if (current === ancestorId) {
+            return true;
+        }
+
+        current = props.folders.find((folder) => folder.id === current)?.parent_id ?? null;
+    }
+
+    return false;
+}
+
+const moveOptions = computed(() =>
+    props.folders
+        .filter((folder) => !moving.value || !isInside(folder.id, moving.value.id))
+        .map((folder) => ({ id: folder.id, label: folderLabel(folder.id) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+);
+
+function startMove(node: ContextNode) {
+    moving.value = node;
+    moveTarget.value = node.parent_id === null ? '' : String(node.parent_id);
+    moveOpen.value = true;
+}
+
+function moveNode(node: ContextNode, parentId: number | null) {
+    if (node.parent_id === parentId || node.id === parentId) {
+        return;
+    }
+
+    router.put(
+        ContextNodeController.move.url({
+            context_base: baseId,
+            context_node: node.id,
+        }),
+        { parent_id: parentId },
+        { preserveScroll: true },
+    );
+}
+
+function confirmMove() {
+    if (moving.value) {
+        moveNode(moving.value, moveTarget.value === '' ? null : Number(moveTarget.value));
+    }
+
+    moveOpen.value = false;
+}
+
+function onDragStartNode(event: DragEvent, node: ContextNode) {
+    draggingId.value = node.id;
+
+    if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(node.id));
+    }
+}
+
+function onDragOverTarget(event: DragEvent, target: number | 'root') {
+    if (draggingId.value === null || target === draggingId.value) {
+        return;
+    }
+
+    event.preventDefault();
+    dropOver.value = target;
+}
+
+function onDropTarget(target: number | 'root') {
+    const node = props.nodes.find((item) => item.id === draggingId.value);
+
+    draggingId.value = null;
+    dropOver.value = null;
+
+    if (node) {
+        moveNode(node, target === 'root' ? null : target);
+    }
+}
+
+function endDragNode() {
+    draggingId.value = null;
+    dropOver.value = null;
+}
 
 function folderUrl(folder: number | null): string {
     return ContextBaseController.show.url(
@@ -309,7 +414,13 @@ defineOptions({
                     <Link
                         :href="folderUrl(null)"
                         class="rounded-full px-2 py-1 hover:bg-muted hover:text-foreground"
-                        :class="{ 'font-medium text-foreground': folderId === null }"
+                        :class="{
+                            'font-medium text-foreground': folderId === null,
+                            'bg-muted ring-2 ring-[#d6adf2]': dropOver === 'root',
+                        }"
+                        @dragover="onDragOverTarget($event, 'root')"
+                        @dragleave="dropOver = null"
+                        @drop.prevent="onDropTarget('root')"
                     >
                         {{ trans('All files') }}
                     </Link>
@@ -321,7 +432,11 @@ defineOptions({
                             :class="{
                                 'font-medium text-foreground':
                                     crumb.id === folderId,
+                                'bg-muted ring-2 ring-[#d6adf2]': dropOver === crumb.id,
                             }"
+                            @dragover="onDragOverTarget($event, crumb.id)"
+                            @dragleave="dropOver = null"
+                            @drop.prevent="onDropTarget(crumb.id)"
                         >
                             {{ crumb.name }}
                         </Link>
@@ -383,7 +498,17 @@ defineOptions({
                     v-for="node in nodes"
                     :key="node.id"
                     class="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3"
+                    :class="{
+                        'opacity-40': draggingId === node.id,
+                        'ring-2 ring-[#d6adf2]': dropOver === node.id,
+                    }"
+                    :draggable="props.contextBase.can_update"
                     data-test="context-node"
+                    @dragstart="onDragStartNode($event, node)"
+                    @dragend="endDragNode"
+                    @dragover="node.type === 'folder' ? onDragOverTarget($event, node.id) : undefined"
+                    @dragleave="dropOver = null"
+                    @drop.prevent="node.type === 'folder' ? onDropTarget(node.id) : undefined"
                 >
                     <component
                         :is="
@@ -441,6 +566,10 @@ defineOptions({
                                     <Download />
                                     {{ trans('Download') }}
                                 </a>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem @select="startMove(node)">
+                                <FolderInput />
+                                {{ trans('Move') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem @select="startRename(node)">
                                 <Pencil />
@@ -576,6 +705,42 @@ defineOptions({
             :submit-label="trans('Save changes')"
             @submit="rename"
         />
+        <Dialog v-model:open="moveOpen">
+            <DialogContent>
+                <form class="flex flex-col gap-6" @submit.prevent="confirmMove">
+                    <DialogHeader>
+                        <DialogTitle>{{ trans('Move') }}</DialogTitle>
+                        <DialogDescription>
+                            {{ trans('Choose the folder for :name.', { name: moving?.name ?? '' }) }}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <select
+                        v-model="moveTarget"
+                        class="h-11 w-full rounded-full border bg-background px-4 text-sm"
+                        data-test="move-target-select"
+                    >
+                        <option value="">{{ trans('All files') }}</option>
+                        <option
+                            v-for="option in moveOptions"
+                            :key="option.id"
+                            :value="String(option.id)"
+                        >
+                            {{ option.label }}
+                        </option>
+                    </select>
+                    <DialogFooter class="gap-2">
+                        <DialogClose as-child>
+                            <Button type="button" variant="secondary">{{
+                                trans('Cancel')
+                            }}</Button>
+                        </DialogClose>
+                        <Button type="submit" data-test="confirm-move-node-button">
+                            {{ trans('Move') }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
         <Dialog v-model:open="deleteOpen">
             <DialogContent>
                 <DialogHeader>

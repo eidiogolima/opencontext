@@ -26,6 +26,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | OCR (scanned PDFs and images)
+    |--------------------------------------------------------------------------
+    | A PDF with almost no text layer is rendered page by page (pdftoppm) and
+    | read with Tesseract. Images are read directly. Languages use Tesseract
+    | codes joined with "+" and must be installed on the server.
+    */
+    'ocr' => [
+        'enabled' => (bool) env('RAG_OCR_ENABLED', true),
+        'tesseract_binary' => env('RAG_TESSERACT_BINARY', 'tesseract'),
+        'pdftoppm_binary' => env('RAG_PDFTOPPM_BINARY', 'pdftoppm'),
+        'languages' => env('RAG_OCR_LANGUAGES', 'por+eng+spa'),
+        'dpi' => (int) env('RAG_OCR_DPI', 200),
+        'max_pages' => (int) env('RAG_OCR_MAX_PAGES', 100),
+        'min_chars' => (int) env('RAG_OCR_MIN_CHARS', 40),
+        'page_timeout' => (int) env('RAG_OCR_PAGE_TIMEOUT', 120),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Embeddings (optional)
     |--------------------------------------------------------------------------
     | Any OpenAI-compatible /embeddings endpoint. Without an API key the
