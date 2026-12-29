@@ -69,6 +69,10 @@ return [
         'max_limit' => 25,
         'candidates' => 50,
         'max_semantic_chunks' => 20000,
+        // Semantic matches below this cosine similarity are dropped, so a
+        // query unrelated to the content returns nothing instead of the
+        // nearest passage anyway.
+        'min_similarity' => (float) env('RAG_MIN_SIMILARITY', 0.25),
     ],
 
 ];

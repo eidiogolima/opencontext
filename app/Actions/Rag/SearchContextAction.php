@@ -174,6 +174,7 @@ class SearchContextAction
                 ->whereIn('context_base_id', $baseIds)
                 ->whereNotNull('embedding_vec')
                 ->whereRaw('vector_dims(embedding_vec) = ?', [count($queryVector)])
+                ->whereRaw('(embedding_vec <=> ?::vector) <= ?', [$literal, 1 - (float) config('rag.search.min_similarity')])
                 ->orderByRaw('embedding_vec <=> ?::vector', [$literal])
                 ->limit((int) config('rag.search.candidates'))
                 ->pluck('id')
@@ -202,7 +203,11 @@ class SearchContextAction
             }
 
             $norm = $this->norm($vector) * $queryNorm;
-            $scored[$row->id] = $norm > 0 ? $dot / $norm : 0.0;
+            $similarity = $norm > 0 ? $dot / $norm : 0.0;
+
+            if ($similarity >= (float) config('rag.search.min_similarity')) {
+                $scored[$row->id] = $similarity;
+            }
         }
 
         arsort($scored);
