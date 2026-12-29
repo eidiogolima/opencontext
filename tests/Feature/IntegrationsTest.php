@@ -66,3 +66,20 @@ it('turns markdown tables into readable lists', function () {
         ->and($text)->toContain('O que é: Painel')
         ->and($text)->toContain('Stack: Laravel');
 });
+
+it('fixes markdown tables left as plain text in existing pages', function () {
+    $user = User::factory()->create();
+    $base = ContextBase::factory()->create(['user_id' => $user->id]);
+    $mk = fn (string $t) => ['id' => bin2hex(random_bytes(4)), 'type' => 'paragraph', 'text' => $t, 'checked' => false];
+    $page = $base->contextNodes()->create(['type' => 'page', 'name' => 'P', 'content' => [
+        $mk('Intro'), $mk('| Repo | Stack |'), $mk('|---|---|'), $mk('| <code>app</code> | Laravel |'),
+    ]]);
+
+    $this->artisan('context:fix-tables')->assertSuccessful();
+    $texts = collect($page->fresh()->content)->pluck('text')->all();
+
+    expect($texts)->toBe(['Intro', '<b>Repo</b> · <b>Stack</b>', '<b><code>app</code></b> — Stack: Laravel']);
+
+    $this->artisan('context:fix-tables')->assertSuccessful();
+    expect(collect($page->fresh()->content)->pluck('text')->all())->toBe($texts);
+});

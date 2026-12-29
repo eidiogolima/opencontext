@@ -59,6 +59,9 @@ if [ -n "$ADMIN_EMAIL" ]; then
     php /var/www/html/artisan users:create-admin "$ADMIN_EMAIL" ${ADMIN_PASSWORD:+--password="$ADMIN_PASSWORD"} ${ADMIN_RESET_PASSWORD:+--reset-password} --no-interaction || true
 fi
 
+# ── Corrige tabelas Markdown que ficaram como texto em páginas (idempotente) ──
+php /var/www/html/artisan context:fix-tables --no-interaction || true
+
 # ── Dados de exemplo (uma única vez): cria bases de exemplo para o admin ─────
 # O marcador fica em storage (volume persistente) para não recriar após o usuário apagar.
 if [ -n "$ADMIN_EMAIL" ] && [ ! -f /var/www/html/storage/app/.sample-seeded ]; then
