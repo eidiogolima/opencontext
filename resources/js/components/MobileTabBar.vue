@@ -29,11 +29,11 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
             :key="item.title"
             :href="item.href"
             prefetch
-            class="group flex flex-1 flex-col items-center gap-1 pt-2 pb-1 text-[11px] font-medium text-muted-foreground transition-colors active:scale-95"
+            class="group flex min-w-0 flex-1 basis-0 flex-col items-center gap-1 px-0.5 pt-2 pb-1 text-[10px] leading-tight font-medium text-muted-foreground transition-colors active:scale-95"
             :class="{ 'text-foreground': isCurrentOrParentUrl(item.href) }"
         >
             <span
-                class="relative flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-300"
+                class="relative flex h-7 w-12 max-w-full items-center justify-center rounded-full transition-colors duration-300"
                 :class="
                     isCurrentOrParentUrl(item.href)
                         ? 'bg-muted'
@@ -48,7 +48,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                     {{ item.badge > 99 ? '99+' : item.badge }}
                 </span>
             </span>
-            {{ trans(item.title) }}
+            <span class="w-full truncate text-center">{{ trans(item.title) }}</span>
         </Link>
 
         <MobileAccountSheet :extra-items="accountItems">

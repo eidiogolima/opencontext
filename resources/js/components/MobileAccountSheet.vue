@@ -47,17 +47,17 @@ const handleLogout = (): void => {
         <SheetTrigger as-child>
             <button
                 type="button"
-                class="group flex flex-1 flex-col items-center gap-1 pt-2 pb-1 text-[11px] font-medium text-muted-foreground transition-colors active:scale-95"
+                class="group flex min-w-0 flex-1 basis-0 flex-col items-center gap-1 px-0.5 pt-2 pb-1 text-[10px] leading-tight font-medium text-muted-foreground transition-colors active:scale-95"
                 :class="{ 'text-foreground': isActive }"
                 data-test="mobile-account-button"
             >
                 <span
-                    class="flex h-7 w-14 items-center justify-center rounded-full transition-colors"
+                    class="flex h-7 w-12 max-w-full items-center justify-center rounded-full transition-colors"
                     :class="isActive ? 'bg-muted' : 'group-active:bg-muted'"
                 >
                     <slot name="icon" />
                 </span>
-                {{ trans('More') }}
+                <span class="w-full truncate text-center">{{ trans('More') }}</span>
             </button>
         </SheetTrigger>
         <SheetContent
