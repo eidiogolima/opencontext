@@ -68,7 +68,6 @@ test('team tools respect roles and membership', function () {
     $member = User::factory()->create();
     $stranger = User::factory()->create();
     $team = Team::factory()->create(['owner_id' => $owner->id]);
-    $team->users()->attach($owner, ['role' => 'owner']);
     $team->users()->attach($member, ['role' => 'member']);
     [, $memberToken] = ApiToken::issue($member, 'mcp');
     [, $strangerToken] = ApiToken::issue($stranger, 'mcp');
