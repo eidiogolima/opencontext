@@ -255,11 +255,11 @@ function sourceStatus(source: (typeof props.sources)[number]): {
             </div>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div
                 v-for="stat in cards"
                 :key="stat.label"
-                class="flex flex-col justify-between rounded-[2rem] p-6 text-[#1a1a1a]"
+                class="flex min-w-0 flex-col justify-between rounded-[2rem] p-6 text-[#1a1a1a]"
                 :class="stat.card"
             >
                 <div class="flex items-start justify-between">
@@ -288,8 +288,8 @@ function sourceStatus(source: (typeof props.sources)[number]): {
             </div>
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-3">
-            <div class="rounded-[2rem] border bg-card p-6 lg:col-span-2">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="min-w-0 rounded-[2rem] border bg-card p-4 sm:p-6 lg:col-span-2">
                 <div class="mb-6 flex items-center justify-between">
                     <div>
                         <h2 class="text-xl font-semibold tracking-tight">
@@ -346,7 +346,7 @@ function sourceStatus(source: (typeof props.sources)[number]): {
                 </div>
             </div>
 
-            <div class="rounded-[2rem] border bg-card p-6">
+            <div class="min-w-0 rounded-[2rem] border bg-card p-4 sm:p-6">
                 <h2 class="mb-6 text-xl font-semibold tracking-tight">
                     {{ trans('Most active agents') }}
                 </h2>
@@ -388,8 +388,8 @@ function sourceStatus(source: (typeof props.sources)[number]): {
             </div>
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-2">
-            <div class="rounded-[2rem] border bg-card p-6">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div class="min-w-0 rounded-[2rem] border bg-card p-4 sm:p-6">
                 <h2 class="mb-4 text-xl font-semibold tracking-tight">
                     {{ trans('Connected sources') }}
                 </h2>
@@ -438,7 +438,7 @@ function sourceStatus(source: (typeof props.sources)[number]): {
                 </ul>
             </div>
 
-            <div class="rounded-[2rem] border bg-card p-6">
+            <div class="min-w-0 rounded-[2rem] border bg-card p-4 sm:p-6">
                 <h2 class="mb-4 text-xl font-semibold tracking-tight">
                     {{ trans('Recent activity') }}
                 </h2>
@@ -467,7 +467,7 @@ function sourceStatus(source: (typeof props.sources)[number]): {
                                 }}
                             </div>
                         </div>
-                        <span class="shrink-0 text-xs text-muted-foreground">
+                        <span class="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
                             {{ relativeTime(item.at) }}
                         </span>
                     </li>
