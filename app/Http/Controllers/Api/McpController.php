@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\Rag\RunLoggedSearchAction;
 use App\Enums\ContextNodeType;
+use App\Http\Controllers\Api\Concerns\McpTeamTools;
 use App\Http\Controllers\Api\Concerns\McpWriteTools;
 use App\Http\Controllers\Controller;
 use App\Models\ContextBase;
@@ -24,6 +25,7 @@ use Throwable;
  */
 class McpController extends Controller
 {
+    use McpTeamTools;
     use McpWriteTools;
 
     private const PROTOCOL_VERSION = '2025-03-26';
@@ -88,7 +90,7 @@ class McpController extends Controller
             return match ($method) {
                 'initialize' => $this->result($id, $this->initialize($params)),
                 'ping' => $this->result($id, (object) []),
-                'tools/list' => $this->result($id, ['tools' => array_merge($this->tools(), $this->writeTools())]),
+                'tools/list' => $this->result($id, ['tools' => array_merge($this->tools(), $this->writeTools(), $this->teamTools())]),
                 'tools/call' => $this->result($id, $this->callTool($user, $params)),
                 'resources/list' => $this->result($id, ['resources' => []]),
                 'prompts/list' => $this->result($id, ['prompts' => []]),
@@ -182,7 +184,7 @@ class McpController extends Controller
             'list_bases' => $this->listBasesTool($user),
             'list_documents' => $this->listDocumentsTool($user, $args),
             'read_document' => $this->readDocumentTool($user, $args),
-            default => $this->callWriteTool($user, $name, $args) ?? $this->toolError("Unknown tool: {$name}"),
+            default => $this->callWriteTool($user, $name, $args) ?? $this->callTeamTool($user, $name, $args) ?? $this->toolError("Unknown tool: {$name}"),
         };
     }
 
