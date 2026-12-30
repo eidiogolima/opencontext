@@ -22,7 +22,7 @@ defineProps<{
 </script>
 
 <template>
-    <Card>
+    <Card class="min-w-0 rounded-[2rem]">
         <CardHeader>
             <CardTitle>{{ trans('Team settings') }}</CardTitle>
             <CardDescription>

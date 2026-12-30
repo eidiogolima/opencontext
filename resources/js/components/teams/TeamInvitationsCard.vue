@@ -23,7 +23,7 @@ defineProps<{
 </script>
 
 <template>
-    <Card>
+    <Card class="min-w-0 rounded-[2rem]">
         <CardHeader>
             <CardTitle>{{ trans('Pending invitations') }}</CardTitle>
             <CardDescription>
@@ -35,7 +35,7 @@ defineProps<{
             </CardDescription>
         </CardHeader>
         <CardContent class="flex flex-col gap-4">
-            <div class="overflow-x-auto rounded-lg border">
+            <div class="overflow-x-auto rounded-2xl border">
                 <table class="w-full text-sm">
                     <tbody class="divide-y">
                         <tr

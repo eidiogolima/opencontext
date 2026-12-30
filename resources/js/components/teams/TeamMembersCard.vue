@@ -50,7 +50,7 @@ const updateRole = (member: TeamMember, role: string): void => {
 </script>
 
 <template>
-    <Card>
+    <Card class="min-w-0 rounded-[2rem]">
         <CardHeader>
             <CardTitle>{{ trans('Team members') }}</CardTitle>
             <CardDescription>
@@ -58,7 +58,7 @@ const updateRole = (member: TeamMember, role: string): void => {
             </CardDescription>
         </CardHeader>
         <CardContent class="flex flex-col gap-4">
-            <div class="overflow-x-auto rounded-lg border">
+            <div class="overflow-x-auto rounded-2xl border">
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-muted-foreground">
                         <tr>

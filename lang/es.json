@@ -730,5 +730,9 @@
     "No app connected through OAuth yet.": "Ninguna app conectada por OAuth todavía.",
     "Disconnect": "Desconectar",
     "Disconnect this app?": "¿Desconectar esta app?",
-    "Prefer a manual token? Create one in settings.": "¿Prefieres un token manual? Créalo en ajustes."
+    "Prefer a manual token? Create one in settings.": "¿Prefieres un token manual? Créalo en ajustes.",
+    "Switch team": "Cambiar de equipo",
+    "Manage teams": "Gestionar equipos",
+    ":count member": ":count miembro",
+    ":count members": ":count miembros"
 }

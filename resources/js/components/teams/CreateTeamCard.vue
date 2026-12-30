@@ -17,7 +17,7 @@ import { trans } from '@/lib/translation';
 </script>
 
 <template>
-    <Card>
+    <Card class="min-w-0 rounded-[2rem]">
         <CardHeader>
             <CardTitle>{{ trans('Create team') }}</CardTitle>
             <CardDescription>
