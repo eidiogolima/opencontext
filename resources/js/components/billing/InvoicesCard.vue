@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PaginationControls from '@/components/admin/PaginationControls.vue';
+import PaginationControls from '@/components/PaginationControls.vue';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,

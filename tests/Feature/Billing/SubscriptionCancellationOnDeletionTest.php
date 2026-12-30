@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Models\Plan;
 use App\Models\Team;
-use App\Models\User;
 use App\Services\Billing\StripeBillingService;
 
 beforeEach(function () {
@@ -31,17 +30,6 @@ test('deleting your own account cancels the subscriptions of your teams', functi
         ->assertRedirect('/');
 
     $this->assertGuest();
-    expect($owner->fresh())->toBeNull();
-});
-
-test('an admin deleting a user cancels the subscriptions of their teams', function () {
-    $this->mock(StripeBillingService::class)->shouldReceive('cancelSubscriptionNow')->once();
-    $owner = $this->team->owner;
-
-    $this->actingAs(User::factory()->admin()->create())
-        ->delete(route('admin.users.destroy', $owner))
-        ->assertRedirect(route('admin.users.index'));
-
     expect($owner->fresh())->toBeNull();
 });
 

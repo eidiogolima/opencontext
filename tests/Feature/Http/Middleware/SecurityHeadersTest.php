@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 test('responses carry the baseline security headers', function () {
-    $response = $this->get(route('home'));
+    $response = $this->get(route('login'));
 
     $response->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
@@ -20,7 +20,7 @@ test('secure requests receive the strict transport security header', function ()
 test('the content security policy is enforced with a nonce outside local environments', function () {
     $this->app['env'] = 'production';
 
-    $response = $this->get(route('home'));
+    $response = $this->get(route('login'));
 
     $policy = $response->headers->get('Content-Security-Policy');
 
@@ -38,5 +38,5 @@ test('the content security policy is enforced with a nonce outside local environ
 test('the content security policy is skipped in the local environment', function () {
     $this->app['env'] = 'local';
 
-    $this->get(route('home'))->assertHeaderMissing('Content-Security-Policy');
+    $this->get(route('login'))->assertHeaderMissing('Content-Security-Policy');
 });

@@ -2,7 +2,7 @@
 import { Form } from '@inertiajs/vue3';
 import { X } from '@lucide/vue';
 import TeamInvitationController from '@/actions/App/Http/Controllers/Teams/TeamInvitationController';
-import PaginationControls from '@/components/admin/PaginationControls.vue';
+import PaginationControls from '@/components/PaginationControls.vue';
 import TeamRoleBadge from '@/components/teams/TeamRoleBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

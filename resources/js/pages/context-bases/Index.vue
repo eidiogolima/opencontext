@@ -2,7 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowUpRight, Library } from '@lucide/vue';
 import ContextBaseController from '@/actions/App/Http/Controllers/ContextBases/ContextBaseController';
-import PaginationControls from '@/components/admin/PaginationControls.vue';
+import PaginationControls from '@/components/PaginationControls.vue';
 import CreateContextBaseDialog from '@/components/context-bases/CreateContextBaseDialog.vue';
 import Heading from '@/components/Heading.vue';
 import PageContainer from '@/components/PageContainer.vue';

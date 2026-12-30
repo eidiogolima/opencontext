@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import { ShieldCheck } from '@lucide/vue';
 import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
@@ -8,8 +6,7 @@ import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { useMainNavigation } from '@/composables/useAppNavigation';
-import { dashboard as adminDashboard } from '@/routes/admin';
-import type { BreadcrumbItem, NavItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -21,9 +18,6 @@ withDefaults(defineProps<Props>(), {
 
 const mainNavItems = useMainNavigation();
 
-const accountItems: NavItem[] = usePage().props.auth.can.accessAdminPanel
-    ? [{ title: 'Admin panel', href: adminDashboard(), icon: ShieldCheck }]
-    : [];
 </script>
 
 <template>
@@ -36,7 +30,7 @@ const accountItems: NavItem[] = usePage().props.auth.can.accessAdminPanel
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
-        <MobileTabBar :items="mainNavItems" :account-items="accountItems" />
+        <MobileTabBar :items="mainNavItems" />
         <Toaster />
     </AppShell>
 </template>

@@ -3,7 +3,7 @@ import { Form, Head, Link } from '@inertiajs/vue3';
 import TeamController from '@/actions/App/Http/Controllers/Teams/TeamController';
 import CurrentTeamController from '@/actions/App/Http/Controllers/Teams/CurrentTeamController';
 import PageContainer from '@/components/PageContainer.vue';
-import PaginationControls from '@/components/admin/PaginationControls.vue';
+import PaginationControls from '@/components/PaginationControls.vue';
 import Heading from '@/components/Heading.vue';
 import CreateTeamCard from '@/components/teams/CreateTeamCard.vue';
 import TeamRoleBadge from '@/components/teams/TeamRoleBadge.vue';

@@ -13,7 +13,7 @@ class HandleAppearance
 {
     public static function isPublicPage(string $component): bool
     {
-        return in_array($component, ['Welcome', 'ErrorPage'], true) || str_starts_with($component, 'auth/');
+        return in_array($component, ['ErrorPage'], true) || str_starts_with($component, 'auth/');
     }
 
     public static function appearanceFor(string $component, string $storedAppearance): string

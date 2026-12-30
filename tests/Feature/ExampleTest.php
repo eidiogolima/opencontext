@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-test('returns a successful response', function () {
+test('the root redirects to the dashboard', function () {
     $response = $this->get(route('home'));
 
-    $response->assertOk();
+    $response->assertRedirect('/dashboard');
 });

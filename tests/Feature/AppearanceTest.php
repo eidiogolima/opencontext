@@ -18,27 +18,18 @@ test('the stored appearance does not apply to public pages', function (string $r
         ->get(route($routeName))
         ->assertDontSee('class="dark"', false)
         ->assertSee('data-public-page="true"', false);
-})->with(['home', 'login', 'register']);
+})->with(['login', 'register']);
 
-test('the stored appearance does not apply to the home page of authenticated users', function () {
-    $this->actingAs(User::factory()->create())
-        ->withUnencryptedCookie('appearance', 'dark')
-        ->get(route('home'))
-        ->assertDontSee('class="dark"', false);
-});
-
-test('only the welcome, error and authentication pages are public', function (string $component, bool $isPublic) {
+test('only the error and authentication pages are public', function (string $component, bool $isPublic) {
     expect(HandleAppearance::isPublicPage($component))->toBe($isPublic);
 })->with([
-    ['Welcome', true],
     ['ErrorPage', true],
     ['auth/Login', true],
     ['Dashboard', false],
     ['settings/Appearance', false],
-    ['admin/users/Index', false],
 ]);
 
 test('public pages follow the system appearance', function () {
-    expect(HandleAppearance::appearanceFor('Welcome', 'dark'))->toBe('system')
+    expect(HandleAppearance::appearanceFor('auth/Login', 'dark'))->toBe('system')
         ->and(HandleAppearance::appearanceFor('Dashboard', 'dark'))->toBe('dark');
 });

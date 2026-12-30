@@ -88,7 +88,7 @@ test('server messages are translated to the selected locale', function (string $
 
 test('the html document language follows the selected locale', function () {
     $this->withCookie('locale', 'es')
-        ->get(route('home'))
+        ->get(route('login'))
         ->assertSee('<html lang="es"', false);
 });
 
