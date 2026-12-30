@@ -1,7 +1,7 @@
 FROM php:8.5.12-fpm-alpine AS base
 
 RUN apk add --no-cache poppler-utils libpq tesseract-ocr tesseract-ocr-data-por tesseract-ocr-data-eng tesseract-ocr-data-spa \
-    && apk add --no-cache --virtual .build-deps postgresql-dev \
+    && apk add --no-cache --virtual .build-deps libpq-dev \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
         pdo_pgsql \
