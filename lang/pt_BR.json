@@ -871,5 +871,7 @@
     "Switch team": "Trocar de time",
     "Manage teams": "Gerenciar times",
     ":count member": ":count membro",
-    ":count members": ":count membros"
+    ":count members": ":count membros",
+    "Integrate through the API": "Integrar pela API",
+    "Use the REST API to search your context from your own code. Send a personal token in the Authorization header.": "Use a API REST para buscar no seu contexto a partir do seu próprio código. Envie um token pessoal no cabeçalho Authorization."
 }

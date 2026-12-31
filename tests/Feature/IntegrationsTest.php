@@ -28,7 +28,8 @@ it('lists only the oauth connections of the user', function () {
             ->component('integrations/Index')
             ->has('connections', 1)
             ->where('connections.0.name', 'Claude')
-            ->where('mcpUrl', url('/api/mcp')));
+            ->where('mcpUrl', url('/api/mcp'))
+            ->where('apiUrl', url('/api/v1')));
 });
 
 it('seeds sample context for a user only once', function () {

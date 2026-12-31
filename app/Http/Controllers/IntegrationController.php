@@ -29,6 +29,7 @@ class IntegrationController extends Controller
         return Inertia::render('integrations/Index', [
             'connections' => $connections,
             'mcpUrl' => url('/api/mcp'),
+            'apiUrl' => url('/api/v1'),
             'discoveryUrl' => url('/.well-known/oauth-authorization-server'),
             'resourceUrl' => url('/.well-known/oauth-protected-resource'),
         ]);

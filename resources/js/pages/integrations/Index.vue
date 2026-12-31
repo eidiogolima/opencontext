@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Check, Copy, KeyRound, Plug, ShieldCheck, Unplug } from '@lucide/vue';
+import { Braces, Check, Copy, KeyRound, Plug, ShieldCheck, Unplug } from '@lucide/vue';
 import { ref } from 'vue';
 import PageContainer from '@/components/PageContainer.vue';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ type Connection = {
 const props = defineProps<{
     connections: Connection[];
     mcpUrl: string;
+    apiUrl: string;
     discoveryUrl: string;
     resourceUrl: string;
 }>();
@@ -49,6 +50,24 @@ const clients = [
             null,
             2,
         ),
+    },
+];
+
+const apiExamples = [
+    {
+        key: 'api-bases',
+        name: 'GET /bases',
+        command: `curl -H "Authorization: Bearer oc_..." ${props.apiUrl}/bases`,
+    },
+    {
+        key: 'api-documents',
+        name: 'GET /bases/{id}/documents',
+        command: `curl -H "Authorization: Bearer oc_..." ${props.apiUrl}/bases/1/documents`,
+    },
+    {
+        key: 'api-search',
+        name: 'POST /search',
+        command: `curl -X POST ${props.apiUrl}/search \\\n  -H "Authorization: Bearer oc_..." \\\n  -H "Content-Type: application/json" \\\n  -d '{"query": "refund policy", "base_id": 1, "limit": 8}'`,
     },
 ];
 
@@ -184,6 +203,73 @@ function formatDate(value: string | null): string {
                     </li>
                 </ul>
             </details>
+        </section>
+
+        <section class="space-y-4 rounded-2xl border bg-card p-5">
+            <div class="flex items-center gap-2 font-medium">
+                <Braces class="size-4" />
+                {{ trans('Integrate through the API') }}
+            </div>
+            <p class="text-sm text-muted-foreground">
+                {{
+                    trans(
+                        'Use the REST API to search your context from your own code. Send a personal token in the Authorization header.',
+                    )
+                }}
+            </p>
+            <div class="flex items-center gap-2">
+                <code
+                    class="flex-1 truncate rounded-xl bg-muted px-3 py-2 text-sm"
+                    data-test="api-url"
+                    >{{ apiUrl }}</code
+                >
+                <Button
+                    variant="outline"
+                    class="rounded-full"
+                    @click="copy('api-url', apiUrl)"
+                >
+                    <Check v-if="copiedKey === 'api-url'" />
+                    <Copy v-else />
+                    {{
+                        copiedKey === 'api-url'
+                            ? trans('Copied')
+                            : trans('Copy')
+                    }}
+                </Button>
+            </div>
+
+            <div v-for="example in apiExamples" :key="example.key" class="space-y-2">
+                <div class="text-sm font-medium">{{ example.name }}</div>
+                <div class="flex items-start gap-2">
+                    <pre
+                        class="flex-1 overflow-x-auto rounded-xl bg-muted px-3 py-2 text-xs"
+                        >{{ example.command }}</pre
+                    >
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        class="rounded-full"
+                        @click="copy(example.key, example.command)"
+                    >
+                        <Check v-if="copiedKey === example.key" />
+                        <Copy v-else />
+                        {{
+                            copiedKey === example.key
+                                ? trans('Copied')
+                                : trans('Copy')
+                        }}
+                    </Button>
+                </div>
+            </div>
+
+            <Link
+                :href="apiTokensIndex()"
+                class="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
+                data-test="api-token-link"
+            >
+                <KeyRound class="size-3.5" />
+                {{ trans('Create an API token') }}
+            </Link>
         </section>
 
         <section class="space-y-3 rounded-2xl border bg-card p-5">
