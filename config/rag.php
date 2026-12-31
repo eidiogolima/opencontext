@@ -47,14 +47,19 @@ return [
     |--------------------------------------------------------------------------
     | Embeddings (optional)
     |--------------------------------------------------------------------------
-    | Any OpenAI-compatible /embeddings endpoint. Without an API key the
-    | search uses keywords only; with one it becomes hybrid (keywords +
-    | semantic similarity).
+    | Any OpenAI-compatible /embeddings endpoint: OpenAI, OpenRouter, or a
+    | local server such as Ollama (RAG_EMBEDDINGS_URL=http://localhost:11434/v1,
+    | no key needed). Embeddings turn on when a key or an endpoint URL is set
+    | (or force it with RAG_EMBEDDINGS_ENABLED). Otherwise search uses keywords
+    | only; with embeddings it becomes hybrid (keywords + semantic similarity).
     */
     'embeddings' => [
+        'enabled' => env('RAG_EMBEDDINGS_ENABLED') !== null && env('RAG_EMBEDDINGS_ENABLED') !== ''
+            ? filter_var(env('RAG_EMBEDDINGS_ENABLED'), FILTER_VALIDATE_BOOL)
+            : ((string) env('RAG_EMBEDDINGS_API_KEY') !== '' || (string) env('RAG_EMBEDDINGS_URL') !== ''),
         'api_key' => env('RAG_EMBEDDINGS_API_KEY'),
-        'base_url' => rtrim((string) env('RAG_EMBEDDINGS_URL', 'https://api.openai.com/v1'), '/'),
-        'model' => env('RAG_EMBEDDINGS_MODEL', 'text-embedding-3-small'),
+        'base_url' => rtrim((string) (env('RAG_EMBEDDINGS_URL') ?: 'https://api.openai.com/v1'), '/'),
+        'model' => env('RAG_EMBEDDINGS_MODEL') ?: 'text-embedding-3-small',
         'batch_size' => 32,
         'timeout' => 60,
     ],

@@ -31,9 +31,11 @@ A resposta traz `mode` (`keyword` ou `hybrid`) e `results`, cada um com `score`,
 
 Por padrão a busca é por palavras-chave (full-text no PostgreSQL; FULLTEXT no MySQL). Para ligar embeddings, defina:
 
-- `RAG_EMBEDDINGS_API_KEY`
+- `RAG_EMBEDDINGS_API_KEY` (opcional para servidores locais)
 - `RAG_EMBEDDINGS_URL` (padrão: API de embeddings da OpenAI, ou qualquer endpoint compatível)
 - `RAG_EMBEDDINGS_MODEL`
+
+Os embeddings ligam quando há chave **ou** URL definida (ou `RAG_EMBEDDINGS_ENABLED=true`). Para rodar tudo local, use o Ollama: `RAG_EMBEDDINGS_URL=http://localhost:11434/v1` e `RAG_EMBEDDINGS_MODEL=nomic-embed-text`, sem chave. No Docker Compose há o perfil `local-embeddings` que sobe o Ollama pronto (veja o README).
 
 Depois reindexe: botão **Reindexar** na base ou `php artisan rag:reindex --force`.
 

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\ContextBases;
 use App\Actions\ContextBases\CreateContextBaseAction;
 use App\Actions\ContextBases\ListUserContextBasesAction;
 use App\Actions\ContextBases\UpdateContextBaseAction;
+use App\Actions\Rag\EmbedTextsAction;
 use App\Enums\ContextBaseColor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ContextBases\DestroyContextBaseRequest;
@@ -43,7 +44,7 @@ class ContextBaseController extends Controller
         return to_route('context-bases.show', $contextBase);
     }
 
-    public function show(ShowContextBaseRequest $request, ContextBase $contextBase): Response
+    public function show(ShowContextBaseRequest $request, ContextBase $contextBase, EmbedTextsAction $embed): Response
     {
         $folderId = $request->integer('folder') ?: null;
         $breadcrumbs = [];
@@ -69,7 +70,7 @@ class ContextBaseController extends Controller
             'documents' => (clone $documents)->count(),
             'indexed' => (clone $documents)->where('index_status', 'indexed')->count(),
             'chunks' => $contextBase->chunks()->count(),
-            'semantic' => (string) config('rag.embeddings.api_key') !== '',
+            'semantic' => $embed->enabled(),
         ];
 
         return Inertia::render('context-bases/Show', [

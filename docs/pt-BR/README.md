@@ -113,7 +113,17 @@ docker compose up -d --build
 
 Abra <http://localhost:8080> e crie sua conta. O compose sobe o app (servidor web e worker da fila) e o PostgreSQL com pgvector. As migrations rodam na inicialização. Os dados ficam nos volumes `pgdata` e `storage`.
 
-Variáveis opcionais no `.env`: `APP_PORT`, `APP_URL`, `DB_PASSWORD` e `RAG_EMBEDDINGS_API_KEY`, `RAG_EMBEDDINGS_URL`, `RAG_EMBEDDINGS_MODEL` para a busca semântica. Sem chave de embeddings, a busca usa só palavras-chave. Ao publicar, defina `APP_URL` com o endereço público (com `https://`).
+Variáveis opcionais no `.env`: `APP_PORT`, `APP_URL`, `DB_PASSWORD` e `RAG_EMBEDDINGS_API_KEY`, `RAG_EMBEDDINGS_URL`, `RAG_EMBEDDINGS_MODEL` para a busca semântica. Sem embeddings, a busca usa só palavras-chave.
+
+**Embeddings locais (sem chave de API, nada sai da sua máquina).** Acrescente ao `.env` e rode `docker compose up -d`. Isso sobe o Ollama e baixa o modelo uma vez:
+
+```env
+COMPOSE_PROFILES=local-embeddings
+RAG_EMBEDDINGS_URL=http://ollama:11434/v1
+RAG_EMBEDDINGS_MODEL=nomic-embed-text
+```
+
+Qualquer endpoint compatível com a API da OpenAI funciona, com ou sem chave (OpenAI, OpenRouter, um servidor na sua máquina). Documentos indexados antes de ligar os embeddings precisam de "Reindexar" na base. Trocar o modelo também exige reindexar, porque vetores de modelos diferentes não são comparados. Ao publicar, defina `APP_URL` com o endereço público (com `https://`).
 
 Há também um `Dockerfile` de produção em `docker/prod`. Publique em qualquer host Docker (Easypanel, Coolify, Fly, uma VPS) com o seu próprio PostgreSQL (pgvector).
 

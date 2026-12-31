@@ -36,9 +36,10 @@ services:
       LOG_CHANNEL: stderr
       # Optional: turns keyword search into hybrid (keywords + semantic).
       # Any OpenAI-compatible /embeddings endpoint works.
+      # For fully local embeddings, see the "ollama" service below.
       RAG_EMBEDDINGS_API_KEY: ${RAG_EMBEDDINGS_API_KEY:-}
-      RAG_EMBEDDINGS_URL: ${RAG_EMBEDDINGS_URL:-https://api.openai.com/v1}
-      RAG_EMBEDDINGS_MODEL: ${RAG_EMBEDDINGS_MODEL:-text-embedding-3-small}
+      RAG_EMBEDDINGS_URL: ${RAG_EMBEDDINGS_URL:-}
+      RAG_EMBEDDINGS_MODEL: ${RAG_EMBEDDINGS_MODEL:-}
     volumes:
       - storage:/var/www/html/storage
 
@@ -58,6 +59,36 @@ services:
       timeout: 5s
       retries: 20
 
+  # Local embeddings, no API key and no data leaving your machine. Off by
+  # default. To use it, add these lines to .env and run `docker compose up -d`:
+  #   COMPOSE_PROFILES=local-embeddings
+  #   RAG_EMBEDDINGS_URL=http://ollama:11434/v1
+  #   RAG_EMBEDDINGS_MODEL=nomic-embed-text
+  # Then press "Reindex" on your bases to embed documents already uploaded.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-embeddings"]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["local-embeddings"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${RAG_EMBEDDINGS_MODEL:-nomic-embed-text}"]
+    restart: "no"
+
 volumes:
   pgdata:
   storage:
+  ollama:

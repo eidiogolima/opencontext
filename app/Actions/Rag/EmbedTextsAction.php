@@ -15,7 +15,7 @@ class EmbedTextsAction
 {
     public function enabled(): bool
     {
-        return (string) config('rag.embeddings.api_key') !== '';
+        return (bool) config('rag.embeddings.enabled');
     }
 
     /**
@@ -31,7 +31,9 @@ class EmbedTextsAction
         $vectors = [];
 
         foreach (array_chunk(array_values($texts), (int) config('rag.embeddings.batch_size')) as $batch) {
-            $response = Http::withToken((string) config('rag.embeddings.api_key'))
+            $apiKey = (string) config('rag.embeddings.api_key');
+
+            $response = ($apiKey !== '' ? Http::withToken($apiKey) : Http::withHeaders([]))
                 ->acceptJson()
                 ->timeout((int) config('rag.embeddings.timeout'))
                 ->retry(2, 500, throw: false)
