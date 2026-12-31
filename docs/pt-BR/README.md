@@ -17,6 +17,23 @@ Dê ao Claude, ChatGPT, Cursor, Codex e a qualquer cliente MCP um só lugar para
 
 </div>
 
+## Documentação
+
+Documentação completa: **[https://context.zacapp.cloud/docs](https://context.zacapp.cloud/docs)**
+
+| Tópico | Link |
+| --- | --- |
+| Visão geral | [https://context.zacapp.cloud/docs#overview](https://context.zacapp.cloud/docs#overview) |
+| Início rápido | [https://context.zacapp.cloud/docs#quickstart](https://context.zacapp.cloud/docs#quickstart) |
+| Conectar pelo MCP | [https://context.zacapp.cloud/docs#mcp](https://context.zacapp.cloud/docs#mcp) |
+| Ferramentas MCP | [https://context.zacapp.cloud/docs#tools](https://context.zacapp.cloud/docs#tools) |
+| OAuth 2.1 | [https://context.zacapp.cloud/docs#oauth](https://context.zacapp.cloud/docs#oauth) |
+| API REST | [https://context.zacapp.cloud/docs#api](https://context.zacapp.cloud/docs#api) |
+| Busca e RAG | [https://context.zacapp.cloud/docs#search](https://context.zacapp.cloud/docs#search) |
+| Times | [https://context.zacapp.cloud/docs#teams](https://context.zacapp.cloud/docs#teams) |
+| Limites | [https://context.zacapp.cloud/docs#limits](https://context.zacapp.cloud/docs#limits) |
+| Auto-hospedagem | [https://context.zacapp.cloud/docs#self-hosting](https://context.zacapp.cloud/docs#self-hosting) |
+
 ## O que é o OpenContext?
 
 O OpenContext é uma **camada de contexto para agentes de IA** que você hospeda onde quiser. Você reúne documentos, notas de código, tickets, PDFs e conversas em *bases de contexto*, e toda ferramenta de IA que você usa pode buscar e editar esse conteúdo pelo **Model Context Protocol (MCP)** ou por uma **API REST**. Em vez de colar o mesmo contexto em cada chat, seus agentes compartilham uma memória única, persistente e pesquisável.

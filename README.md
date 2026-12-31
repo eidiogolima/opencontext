@@ -13,9 +13,26 @@ Give Claude, ChatGPT, Cursor, Codex and any MCP client one place to read and wri
 
 **English** | [Português](docs/pt-BR/README.md)
 
-[Live app](https://context.zacapp.cloud) · [REST API docs](docs/RAG-API.md) · [Contributing](CONTRIBUTING.md)
+[Live app](https://context.zacapp.cloud) · [Docs](https://context.zacapp.cloud/docs) · [REST API docs](docs/RAG-API.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
+
+## Documentation
+
+Full documentation: **[https://context.zacapp.cloud/docs](https://context.zacapp.cloud/docs)**
+
+| Topic | Link |
+| --- | --- |
+| Overview | [https://context.zacapp.cloud/docs#overview](https://context.zacapp.cloud/docs#overview) |
+| Quick start | [https://context.zacapp.cloud/docs#quickstart](https://context.zacapp.cloud/docs#quickstart) |
+| Connect through MCP | [https://context.zacapp.cloud/docs#mcp](https://context.zacapp.cloud/docs#mcp) |
+| MCP tools | [https://context.zacapp.cloud/docs#tools](https://context.zacapp.cloud/docs#tools) |
+| OAuth 2.1 | [https://context.zacapp.cloud/docs#oauth](https://context.zacapp.cloud/docs#oauth) |
+| REST API | [https://context.zacapp.cloud/docs#api](https://context.zacapp.cloud/docs#api) |
+| Search and RAG | [https://context.zacapp.cloud/docs#search](https://context.zacapp.cloud/docs#search) |
+| Teams | [https://context.zacapp.cloud/docs#teams](https://context.zacapp.cloud/docs#teams) |
+| Limits | [https://context.zacapp.cloud/docs#limits](https://context.zacapp.cloud/docs#limits) |
+| Self-hosting | [https://context.zacapp.cloud/docs#self-hosting](https://context.zacapp.cloud/docs#self-hosting) |
 
 ## What is OpenContext?
 
