@@ -13,7 +13,7 @@ Give Claude, ChatGPT, Cursor, Codex and any MCP client one place to read and wri
 
 **English** | [Português](docs/pt-BR/README.md)
 
-[Live app](https://context.zacapp.cloud) · [Docs](https://context.zacapp.cloud/docs) · [REST API docs](docs/RAG-API.md) · [Contributing](CONTRIBUTING.md)
+[Live app](https://context.zacapp.cloud) · [Docs](https://context.zacapp.cloud/docs) · [REST API docs](docs/RAG-API.md) · [Contributing](CONTRIBUTING.md) · [Video](https://youtube.com/shorts/T3TzaVuFkhw) · [Site](https://context-site.zacapp.cloud)
 
 </div>
 
