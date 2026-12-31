@@ -103,7 +103,19 @@ composer dev
 
 `composer setup` installs dependencies, creates `.env`, generates the app key, runs migrations and builds the frontend. Set `OPENROUTER_API_KEY` to enable semantic search; without it, keyword search still works.
 
-A production `Dockerfile` is in `docker/prod`. Deploy it to any Docker host (Easypanel, Coolify, Fly, a plain VPS). Migrations run on boot.
+**Docker Compose (fastest):**
+
+```bash
+git clone https://github.com/eidiogolima/opencontext.git && cd opencontext
+echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
+docker compose up -d --build
+```
+
+Open <http://localhost:8080> and create your account. The compose file starts the app (web server and queue worker) and PostgreSQL with pgvector. Migrations run on boot. Data lives in the `pgdata` and `storage` volumes.
+
+Optional `.env` variables: `APP_PORT`, `APP_URL`, `DB_PASSWORD`, and `RAG_EMBEDDINGS_API_KEY`, `RAG_EMBEDDINGS_URL`, `RAG_EMBEDDINGS_MODEL` for semantic search. Without an embeddings key, search uses keywords only. Set `APP_URL` to your public address (with `https://`) when you publish it.
+
+A production `Dockerfile` is in `docker/prod`. You can also deploy it to any Docker host (Easypanel, Coolify, Fly, a plain VPS) with your own PostgreSQL (pgvector).
 
 ## Use cases
 

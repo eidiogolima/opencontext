@@ -103,7 +103,19 @@ composer dev
 
 O `composer setup` instala as dependências, cria o `.env`, gera a chave, roda as migrations e compila o frontend. Defina `OPENROUTER_API_KEY` para ativar a busca semântica; sem ela, a busca por palavras-chave continua funcionando.
 
-Há um `Dockerfile` de produção em `docker/prod`. Publique em qualquer host Docker (Easypanel, Coolify, Fly, uma VPS). As migrations rodam na inicialização.
+**Docker Compose (mais rápido):**
+
+```bash
+git clone https://github.com/eidiogolima/opencontext.git && cd opencontext
+echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
+docker compose up -d --build
+```
+
+Abra <http://localhost:8080> e crie sua conta. O compose sobe o app (servidor web e worker da fila) e o PostgreSQL com pgvector. As migrations rodam na inicialização. Os dados ficam nos volumes `pgdata` e `storage`.
+
+Variáveis opcionais no `.env`: `APP_PORT`, `APP_URL`, `DB_PASSWORD` e `RAG_EMBEDDINGS_API_KEY`, `RAG_EMBEDDINGS_URL`, `RAG_EMBEDDINGS_MODEL` para a busca semântica. Sem chave de embeddings, a busca usa só palavras-chave. Ao publicar, defina `APP_URL` com o endereço público (com `https://`).
+
+Há também um `Dockerfile` de produção em `docker/prod`. Publique em qualquer host Docker (Easypanel, Coolify, Fly, uma VPS) com o seu próprio PostgreSQL (pgvector).
 
 ## Casos de uso
 

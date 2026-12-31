@@ -1,0 +1,63 @@
+# OpenContext, self-hosted in one command.
+#
+#   echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
+#   docker compose up -d --build
+#
+# Then open http://localhost:8080 and create your account.
+# Everything below can be overridden from the .env file next to this one.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/prod/Dockerfile
+    image: opencontext:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: OpenContext
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Create a .env file with APP_KEY=base64:<32 random bytes in base64>, see the README}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: opencontext
+      DB_USERNAME: opencontext
+      DB_PASSWORD: ${DB_PASSWORD:-opencontext}
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      LOG_CHANNEL: stderr
+      # Optional: turns keyword search into hybrid (keywords + semantic).
+      # Any OpenAI-compatible /embeddings endpoint works.
+      RAG_EMBEDDINGS_API_KEY: ${RAG_EMBEDDINGS_API_KEY:-}
+      RAG_EMBEDDINGS_URL: ${RAG_EMBEDDINGS_URL:-https://api.openai.com/v1}
+      RAG_EMBEDDINGS_MODEL: ${RAG_EMBEDDINGS_MODEL:-text-embedding-3-small}
+    volumes:
+      - storage:/var/www/html/storage
+
+  db:
+    # PostgreSQL with the pgvector extension, required for semantic search.
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: opencontext
+      POSTGRES_USER: opencontext
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-opencontext}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opencontext -d opencontext"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+  storage:
