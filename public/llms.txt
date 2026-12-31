@@ -13,4 +13,5 @@
 - [README](https://github.com/eidiogolima/opencontext#readme): features, MCP setup and quick start
 - [REST API docs](https://github.com/eidiogolima/opencontext/blob/main/docs/RAG-API.md): endpoints and examples (Portuguese)
 - [Contributing](https://github.com/eidiogolima/opencontext/blob/main/CONTRIBUTING.md)
+- [Documentation](https://context.zacapp.cloud/docs): setup, MCP, OAuth, REST API and teams
 - [Live app](https://context.zacapp.cloud)

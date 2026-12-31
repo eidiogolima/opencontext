@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Braces, Check, Copy, KeyRound, Plug, ShieldCheck, Unplug } from '@lucide/vue';
+import { Braces, BookOpen, Check, Copy, KeyRound, Plug, ShieldCheck, Unplug } from '@lucide/vue';
 import { ref } from 'vue';
 import PageContainer from '@/components/PageContainer.vue';
 import { Button } from '@/components/ui/button';
 import { currentLanguageTag, trans } from '@/lib/translation';
 import { destroy, index as apiTokensIndex } from '@/routes/api-tokens';
+import { docs } from '@/routes';
 import { index as integrationsIndex } from '@/routes/integrations';
 
 type Connection = {
@@ -262,6 +263,14 @@ function formatDate(value: string | null): string {
                 </div>
             </div>
 
+            <Link
+                :href="docs()"
+                class="mr-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
+                data-test="docs-link"
+            >
+                <BookOpen class="size-3.5" />
+                {{ trans('Read the documentation') }}
+            </Link>
             <Link
                 :href="apiTokensIndex()"
                 class="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
