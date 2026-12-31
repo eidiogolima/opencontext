@@ -1,69 +1,117 @@
-# opencontext
+<div align="center">
+
+# OpenContext
+
+**Memória compartilhada e base de conhecimento RAG open source para agentes de IA, com servidor MCP embutido.**
+
+Dê ao Claude, ChatGPT, Cursor, Codex e a qualquer cliente MCP um só lugar para ler e escrever seus documentos, notas e arquivos, com busca semântica híbrida.
+
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](../../LICENSE)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20.svg)](https://laravel.com)
+[![Vue 3](https://img.shields.io/badge/Vue-3-42b883.svg)](https://vuejs.org)
+[![MCP](https://img.shields.io/badge/MCP-OAuth%202.1%20%2B%20PKCE-7c3aed.svg)](#conecte-seu-agente-de-ia-mcp)
 
 [English](../../README.md) | **Português**
 
-> **Este é um boilerplate.** É um ponto de partida para novos projetos Laravel + Vue, multilíngue de fábrica (inglês, espanhol e português do Brasil) e pronto para desenvolvimento com o Claude Code. Não é uma aplicação pronta.
+[App no ar](https://context.zacapp.cloud) · [Docs da API REST](../RAG-API.md) · [Contribuir](../../CONTRIBUTING.pt-BR.md)
 
-## Objetivo
+</div>
 
-A ideia deste boilerplate é produzir **código limpo**, com **manutenção facilitada** e **autogerenciado com IA**:
+## O que é o OpenContext?
 
-- **Código limpo:** convenções rígidas (Actions com uma única responsabilidade, SOLID, DRY, tipagem estrita, nomes descritivos) deixam o código previsível e fácil de ler.
-- **Manutenção facilitada:** arquitetura simples, testes obrigatórios e verificações automáticas na pipeline evitam regressões e mantêm o padrão ao longo do tempo.
-- **Autogerenciado com IA:** as regras do projeto ficam documentadas no `CLAUDE.md` e no `AGENTS.md`, para que agentes de IA como o Claude Code escrevam, revisem e mantenham o código seguindo sempre os mesmos padrões.
+O OpenContext é uma **camada de contexto para agentes de IA** que você hospeda onde quiser. Você reúne documentos, notas de código, tickets, PDFs e conversas em *bases de contexto*, e toda ferramenta de IA que você usa pode buscar e editar esse conteúdo pelo **Model Context Protocol (MCP)** ou por uma **API REST**. Em vez de colar o mesmo contexto em cada chat, seus agentes compartilham uma memória única, persistente e pesquisável.
 
-## O que está incluído
+É uma alternativa gratuita e open source aos serviços hospedados de "memória para agentes" e bases de conhecimento: sem planos, sem limite de bases, e os dados ficam no seu servidor.
 
-- **Backend:** Laravel 13, PHP 8.5, autenticação com Fortify (login, cadastro, redefinição de senha, verificação de e-mail, 2FA e passkeys)
-- **Frontend:** Vue 3, Inertia v3, TypeScript, Tailwind CSS v4, Wayfinder
-- **Multilíngue:** inglês, espanhol e português do Brasil, com seletor de idioma na página inicial, nas telas de autenticação e no painel. O padrão é o inglês (`APP_LOCALE=en`) e as traduções ficam em `lang/en`, `lang/es` e `lang/pt_BR`
-- **Qualidade:** tipagem estrita em todos os arquivos PHP, Pint, PHPStan (Larastan nível 7), Pest e `vp check` no frontend
-- **CI:** workflow do GitHub Actions que roda todas as verificações e testes a cada push na `main` e em pull requests
-- **Pronto para o Claude Code:** regras do projeto em `CLAUDE.md` e diretrizes do Laravel Boost em `AGENTS.md`
+## Recursos
 
-## Primeiros passos
+- **Servidor MCP** em `/api/mcp` (Streamable HTTP) com **OAuth 2.1 + PKCE**, registro dinâmico de clientes e 29 ferramentas: buscar, ler, criar, editar, mover e apagar conteúdo, além da gestão completa de times.
+- **Busca RAG:** páginas e arquivos são divididos em trechos e indexados automaticamente. Busca por palavras-chave e semântica (embeddings com **pgvector** no PostgreSQL, via OpenRouter), combinadas em busca híbrida com limite mínimo de semelhança.
+- **Páginas estilo Notion** com blocos, comando `/`, atalhos de markdown, arrastar e soltar e salvamento automático. Pastas, subpastas, renomear, mover e baixar.
+- **Upload de arquivos** (PDF, TXT, MD, CSV, JSON, Word, Excel, PowerPoint e imagens até 20 MB) com **OCR** (Tesseract: português, inglês e espanhol) para PDFs escaneados e imagens.
+- **Times:** espaços compartilhados com papéis de dono, admin e membro, convites e seletor de time na navbar. Tudo também disponível para os agentes via MCP.
+- **Dashboard** com dados reais de uso: consultas por canal (web, API, MCP), agentes mais ativos, fontes conectadas e atividade recente.
+- **Interface multilíngue:** inglês, espanhol e português do Brasil.
+- **Auto-hospedado e licença MIT.** Laravel 13, PHP 8.5, Vue 3, Inertia, Tailwind CSS.
+
+## Conecte seu agente de IA (MCP)
+
+O endpoint MCP é `https://SEU_DOMINIO/api/mcp`. Clientes com suporte a OAuth entram pelo navegador. Os demais podem enviar um token pessoal (`oc_...`, criado em **Configurações → Tokens de API**) como `Authorization: Bearer`.
 
 ```bash
+# Claude Code
+claude mcp add --transport http opencontext https://SEU_DOMINIO/api/mcp
+
+# Codex CLI: adicione a URL em [mcp_servers.opencontext] no ~/.codex/config.toml
+```
+
+No Cursor, Windsurf e VS Code, adicione um servidor HTTP com a mesma URL. A página **Integrações** do app mostra comandos prontos para cada cliente.
+
+### Ferramentas MCP
+
+| Área | Ferramentas |
+| --- | --- |
+| Busca e leitura | `search_context`, `list_bases`, `list_documents`, `list_tree`, `read_document` |
+| Bases | `create_base`, `update_base`, `delete_base` |
+| Páginas e pastas | `create_folder`, `create_page`, `update_page`, `append_to_page`, `rename_node`, `move_node`, `delete_node` |
+| Arquivos e índice | `upload_file`, `reindex` |
+| Times | `list_teams`, `get_team`, `create_team`, `update_team`, `delete_team`, `switch_team`, `invite_team_member`, `cancel_team_invitation`, `update_team_member_role`, `remove_team_member`, `list_my_team_invitations`, `accept_team_invitation` |
+
+As ferramentas destrutivas levam `destructiveHint`. Cada token age só como o dono dele e apenas nas bases e times desse usuário.
+
+## API REST
+
+```bash
+curl -X POST https://SEU_DOMINIO/api/v1/search \
+  -H "Authorization: Bearer oc_..." -H "Content-Type: application/json" \
+  -d '{"query": "política de reembolso", "limit": 8}'
+```
+
+Endpoints: `GET /api/v1/bases`, `GET /api/v1/bases/{id}/documents` e `POST /api/v1/search`. Veja as [docs da API REST](../RAG-API.md).
+
+## Início rápido (local)
+
+Requisitos: PHP 8.5, Composer, Node.js, PostgreSQL com a extensão `pgvector`.
+
+```bash
+git clone https://github.com/eidiogolima/opencontext.git
+cd opencontext
 composer setup
 composer dev
 ```
 
-O `composer setup` instala as dependências, cria o `.env`, gera a chave da aplicação, roda as migrations e faz o build do frontend.
+O `composer setup` instala as dependências, cria o `.env`, gera a chave, roda as migrations e compila o frontend. Defina `OPENROUTER_API_KEY` para ativar a busca semântica; sem ela, a busca por palavras-chave continua funcionando.
 
-## Scripts
+Há um `Dockerfile` de produção em `docker/prod`. Publique em qualquer host Docker (Easypanel, Coolify, Fly, uma VPS). As migrations rodam na inicialização.
 
-| Comando             | Descrição                                                 |
-| ------------------- | --------------------------------------------------------- |
-| `composer dev`      | Inicia o ambiente de desenvolvimento                      |
-| `composer lint`     | Formata o código PHP com o Pint                           |
-| `composer test`     | Roda Pint, PHPStan e a suíte de testes                    |
-| `composer ci:check` | Roda todas as verificações executadas pela pipeline de CI |
-| `npm run check:fix` | Formata e faz o lint do código do frontend                |
+## Casos de uso
 
-## Convenções
+- Memória persistente para Claude Code, Cursor e Codex entre projetos e sessões.
+- Base de conhecimento privada da empresa que os agentes podem consultar e atualizar.
+- Backend de RAG para seus próprios agentes, sem operar um banco vetorial além do PostgreSQL.
+- Contexto compartilhado entre pessoas e IA no mesmo projeto.
 
-Todas as convenções são obrigatórias e estão descritas no [guia de contribuição](../../CONTRIBUTING.md#conventions), em inglês (e no `CLAUDE.md`, para agentes de IA). Em resumo:
+## Stack
 
-- Código em inglês. Português só é permitido em textos exibidos ao usuário, armazenados em `lang/{en,es,pt_BR}/messages.php` e `lang/{en,es,pt_BR}/errors.php`, sempre nos três idiomas.
-- A lógica de negócio fica em Actions com uma única responsabilidade. Services são apenas para integrações externas. Controllers não têm lógica de negócio.
-- Form Requests e API Resources são obrigatórios, e listagens são sempre paginadas.
-- `declare(strict_types=1)` e tipagem completa em todo o código. Nenhum comentário no código.
-- Testes de funcionalidade e unitários são obrigatórios para toda mudança de comportamento.
+Laravel 13, PHP 8.5, PostgreSQL + pgvector, Vue 3, Inertia v3, TypeScript, Tailwind CSS v4, shadcn-vue, Fortify (2FA e passkeys), Pest, PHPStan (nível 7) e Pint.
 
-## Iniciando um novo projeto
+## Desenvolvimento
 
-1. Copie ou clone este boilerplate.
-2. Renomeie o pacote no `composer.json` e defina o `APP_NAME` no `.env`.
-3. Substitua este README pela documentação do seu projeto.
+| Comando | Descrição |
+| --- | --- |
+| `composer dev` | Inicia o ambiente de desenvolvimento |
+| `composer test` | Roda Pint, PHPStan e a suíte de testes |
+| `composer ci:check` | Roda todas as verificações da pipeline de CI |
+| `npm run check:fix` | Formata e valida o código do frontend |
+
+As convenções (Actions com uma única responsabilidade, tipagem estrita, testes obrigatórios) estão no [Guia de Contribuição](../../CONTRIBUTING.pt-BR.md) e no `CLAUDE.md`.
 
 ## Contribuindo
 
-Contribuições são bem-vindas! Leia o [guia de contribuição](../../CONTRIBUTING.md) e o [código de conduta](../../CODE_OF_CONDUCT.md) antes de abrir uma issue ou pull request. Para reportar uma vulnerabilidade, siga a [política de segurança](../../SECURITY.md). Esses documentos estão em inglês.
+Contribuições são bem-vindas. Leia o [Guia de Contribuição](../../CONTRIBUTING.pt-BR.md) e o [Código de Conduta](../../CODE_OF_CONDUCT.md) antes. Para reportar uma vulnerabilidade, siga a [Política de Segurança](../../SECURITY.md).
 
 ## Licença
 
-Este projeto é software open source licenciado sob a [Licença MIT](../../LICENSE).
+[MIT](../../LICENSE) © 2026 Diogo Lima. Criado e mantido por [Diogo Lima](https://github.com/eidiogolima).
 
-## Créditos
-
-Criado e mantido por [Diogo Lima](https://github.com/eidiogolima).
+<!-- Palavras-chave: servidor MCP, Model Context Protocol, RAG, base de conhecimento, memória compartilhada para agentes de IA, contexto para agentes LLM, pgvector, busca semântica, Claude Code, Cursor, Codex, Laravel, Vue, auto-hospedado, open source -->

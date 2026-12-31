@@ -1,0 +1,16 @@
+# OpenContext
+
+> OpenContext is an open-source (MIT), self-hostable shared memory and RAG knowledge base for AI agents. It exposes a Model Context Protocol (MCP) server with OAuth 2.1 + PKCE and a REST API, so Claude, ChatGPT, Cursor, Codex and other MCP clients can search, read and write the same docs, notes and files. Built with Laravel 13, Vue 3 and PostgreSQL pgvector.
+
+## Key facts
+- MCP endpoint (Streamable HTTP): /api/mcp. OAuth discovery: /.well-known/oauth-authorization-server. Manual tokens start with oc_.
+- 29 MCP tools: search_context, list_bases, list_documents, list_tree, read_document, create/update/delete base, folders and pages, upload_file, reindex, and team management (list_teams, create_team, invite_team_member, and more).
+- Hybrid search: keyword plus semantic (pgvector embeddings via OpenRouter). OCR for scanned PDFs and images.
+- Languages: English, Spanish, Brazilian Portuguese.
+
+## Links
+- [Repository](https://github.com/eidiogolima/opencontext): source code and issues
+- [README](https://github.com/eidiogolima/opencontext#readme): features, MCP setup and quick start
+- [REST API docs](https://github.com/eidiogolima/opencontext/blob/main/docs/RAG-API.md): endpoints and examples (Portuguese)
+- [Contributing](https://github.com/eidiogolima/opencontext/blob/main/CONTRIBUTING.md)
+- [Live app](https://context.zacapp.cloud)

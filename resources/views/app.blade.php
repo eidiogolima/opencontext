@@ -39,18 +39,23 @@
         <link rel="manifest" href="/site.webmanifest">
         <meta name="theme-color" content="#1a1a1a">
 
-        <meta name="description" content="Shared memory for AI agents.">
+        <meta name="keywords" content="MCP server, Model Context Protocol, RAG, knowledge base, shared memory for AI agents, semantic search, pgvector, Claude, Cursor, Codex, open source">
+        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="alternate" type="text/plain" href="{{ url('/llms.txt') }}" title="llms.txt">
+        <meta name="description" content="Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ config('app.name', 'OpenContext') }}">
         <meta property="og:title" content="{{ config('app.name', 'OpenContext') }}">
-        <meta property="og:description" content="Shared memory for AI agents.">
+        <meta property="og:description" content="Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.">
         <meta property="og:image" content="{{ url('/og-image.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ config('app.name', 'OpenContext') }}">
-        <meta name="twitter:description" content="Shared memory for AI agents.">
+        <meta name="twitter:description" content="Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.">
         <meta name="twitter:image" content="{{ url('/og-image.png') }}">
+
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenContext","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.","url":"https://context.zacapp.cloud","codeRepository":"https://github.com/eidiogolima/opencontext","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Diogo Lima"}}</script>
 
         @fonts
 
