@@ -15,6 +15,10 @@ Dê ao Claude, ChatGPT, Cursor, Codex e a qualquer cliente MCP um só lugar para
 
 [App no ar](https://context.zacapp.cloud) · [Docs da API REST](../RAG-API.md) · [Contribuir](../../CONTRIBUTING.pt-BR.md) · [Vídeo](https://youtube.com/shorts/T3TzaVuFkhw) · [Site](https://context-site.zacapp.cloud)
 
+<a href="https://youtube.com/shorts/T3TzaVuFkhw"><img src="../assets/video-cover.png" alt="Assista ao vídeo de apresentação do OpenContext" width="720"></a>
+
+<sub>▶ Assistir à apresentação (YouTube)</sub>
+
 </div>
 
 ## Documentação
