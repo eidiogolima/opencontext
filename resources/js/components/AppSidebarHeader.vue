@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import GithubLink from '@/components/GithubLink.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import NotificationBell from '@/components/notifications/NotificationBell.vue';
 import TeamSwitcher from '@/components/teams/TeamSwitcher.vue';
@@ -40,6 +41,9 @@ const appName = usePage().props.name;
         </div>
         <div class="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
             <TeamSwitcher />
+            <div class="hidden md:block">
+                <GithubLink />
+            </div>
             <LocaleSwitcher />
             <div class="hidden md:block">
                 <NotificationBell />

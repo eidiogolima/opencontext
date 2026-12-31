@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { BookOpen, Check, Copy } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import GithubLink from '@/components/GithubLink.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { Button } from '@/components/ui/button';
 import { docsFor } from '@/lib/docsContent';
@@ -66,6 +67,7 @@ async function copy(key: string, text: string) {
                     </span>
                 </Link>
                 <div class="flex items-center gap-2">
+                    <GithubLink />
                     <LocaleSwitcher />
                     <Button as-child class="rounded-full" size="sm">
                         <Link :href="appUrl">{{ trans('Open app') }}</Link>

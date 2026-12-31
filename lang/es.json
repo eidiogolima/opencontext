@@ -739,5 +739,6 @@
     "Use the REST API to search your context from your own code. Send a personal token in the Authorization header.": "Usa la API REST para buscar en tu contexto desde tu propio código. Envía un token personal en el encabezado Authorization.",
     "Open app": "Abrir la app",
     "Everything you need to connect AI agents to your context.": "Todo lo que necesitas para conectar agentes de IA a tu contexto.",
-    "Read the documentation": "Leer la documentación"
+    "Read the documentation": "Leer la documentación",
+    "GitHub repository": "Repositorio en GitHub"
 }
