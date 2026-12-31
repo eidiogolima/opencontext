@@ -27,7 +27,7 @@ class SearchContextAction
     /**
      * @return array{mode: string, results: array<int, array<string, mixed>>}
      */
-    public function handle(User $user, string $query, ?ContextBase $base = null, ?int $limit = null): array
+    public function handle(User $user, string $query, ?ContextBase $base = null, ?int $limit = null, string $mode = 'hybrid'): array
     {
         $query = trim($query);
         $limit = max(1, min($limit ?? (int) config('rag.search.default_limit'), (int) config('rag.search.max_limit')));
@@ -44,8 +44,10 @@ class SearchContextAction
             return ['mode' => 'keyword', 'results' => []];
         }
 
-        $keyword = $this->keywordRanking($baseIds, $query);
-        $semantic = $this->semanticRanking($baseIds, $query);
+        // $mode is 'hybrid' (default), or 'keyword' / 'semantic' to isolate one
+        // ranking, which the rag:benchmark command uses.
+        $keyword = $mode === 'semantic' ? [] : $this->keywordRanking($baseIds, $query);
+        $semantic = $mode === 'keyword' ? null : $this->semanticRanking($baseIds, $query);
 
         $scores = [];
 
@@ -59,7 +61,7 @@ class SearchContextAction
         $topIds = array_slice(array_keys($scores), 0, $limit);
 
         return [
-            'mode' => $semantic !== null ? 'hybrid' : 'keyword',
+            'mode' => $semantic === null ? 'keyword' : ($mode === 'semantic' ? 'semantic' : 'hybrid'),
             'results' => $this->hydrate($topIds, $scores),
         ];
     }

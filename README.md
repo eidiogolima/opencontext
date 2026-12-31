@@ -37,6 +37,9 @@ Full documentation: **[https://context.zacapp.cloud/docs](https://context.zacapp
 | Teams | [https://context.zacapp.cloud/docs#teams](https://context.zacapp.cloud/docs#teams) |
 | Limits | [https://context.zacapp.cloud/docs#limits](https://context.zacapp.cloud/docs#limits) |
 | Self-hosting | [https://context.zacapp.cloud/docs#self-hosting](https://context.zacapp.cloud/docs#self-hosting) |
+| Guide: two agents sharing memory | [docs/guides/shared-memory.md](docs/guides/shared-memory.md) |
+| Guide: agent decision log | [docs/guides/decision-log.md](docs/guides/decision-log.md) |
+| Retrieval benchmark | [docs/BENCHMARK.md](docs/BENCHMARK.md) |
 
 ## What is OpenContext?
 
