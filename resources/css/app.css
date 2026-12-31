@@ -340,3 +340,9 @@
     );
     background-size: 22px 22px;
 }
+
+@media (pointer: coarse) {
+    html.pull-to-refresh {
+        overscroll-behavior-y: contain;
+    }
+}

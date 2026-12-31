@@ -4,6 +4,7 @@ import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
+import PullToRefresh from '@/components/PullToRefresh.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { useMainNavigation } from '@/composables/useAppNavigation';
 import type { BreadcrumbItem } from '@/types';
@@ -30,6 +31,7 @@ const mainNavItems = useMainNavigation();
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
+        <PullToRefresh />
         <MobileTabBar :items="mainNavItems" />
         <Toaster />
     </AppShell>
