@@ -55,7 +55,9 @@
         <meta name="twitter:description" content="Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.">
         <meta name="twitter:image" content="{{ url('/og-image.png') }}">
 
+        @verbatim
         <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenContext","applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":"Open-source shared memory and RAG knowledge base for AI agents, with an MCP server (OAuth 2.1), semantic search and teams.","url":"https://context.zacapp.cloud","codeRepository":"https://github.com/eidiogolima/opencontext","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Diogo Lima"}}</script>
+        @endverbatim
 
         @fonts
 
