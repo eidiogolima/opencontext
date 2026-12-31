@@ -16,6 +16,7 @@ class CreateContextBaseAction
     {
         return ContextBase::query()->create([
             'user_id' => $user->id,
+            'team_id' => $user->activeTeamId(),
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
             'color' => $data['color'],

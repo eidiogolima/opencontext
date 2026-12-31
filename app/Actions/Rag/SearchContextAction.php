@@ -38,7 +38,7 @@ class SearchContextAction
 
         $baseIds = $base !== null
             ? [$base->id]
-            : ContextBase::query()->where('user_id', $user->id)->pluck('id')->all();
+            : ContextBase::query()->accessibleTo($user)->pluck('id')->all();
 
         if ($baseIds === []) {
             return ['mode' => 'keyword', 'results' => []];

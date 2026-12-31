@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Actions\Teams\CreatePersonalTeamAction;
+use App\Actions\Teams\CreateTeamAction;
+use App\Actions\Teams\SwitchCurrentTeamAction;
+use App\Enums\TeamRole;
 use App\Models\ContextBase;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -121,4 +125,46 @@ test('users cannot access context bases of other users', function () {
     $this->actingAs($user)->delete(route('context-bases.destroy', $contextBase))->assertForbidden();
 
     expect($contextBase->refresh()->name)->not->toBe('Hacked');
+});
+
+test('context bases follow the selected team', function () {
+    $user = User::factory()->create();
+    $personal = app(CreatePersonalTeamAction::class)->handle($user);
+    $personalBase = ContextBase::factory()->create(['user_id' => $user->id, 'name' => 'Personal base']);
+
+    $work = app(CreateTeamAction::class)->handle($user->refresh(), 'Work');
+    $workBase = ContextBase::factory()->create(['user_id' => $user->id, 'name' => 'Work base']);
+
+    expect($personalBase->team_id)->toBe($personal->id)
+        ->and($workBase->team_id)->toBe($work->id);
+
+    $this->actingAs($user)
+        ->get(route('context-bases.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('contextBases.data', 1)
+            ->where('contextBases.data.0.name', 'Work base'));
+
+    app(SwitchCurrentTeamAction::class)->handle($user, $personal);
+
+    $this->actingAs($user->refresh())
+        ->get(route('context-bases.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('contextBases.data', 1)
+            ->where('contextBases.data.0.name', 'Personal base'));
+});
+
+test('team members share the bases of the team', function () {
+    $owner = User::factory()->create();
+    $team = app(CreateTeamAction::class)->handle($owner, 'Shared');
+    $base = ContextBase::factory()->create(['user_id' => $owner->id]);
+
+    $member = User::factory()->create();
+    $team->users()->attach($member, ['role' => TeamRole::Member->value]);
+    app(SwitchCurrentTeamAction::class)->handle($member, $team);
+
+    $this->actingAs($member->refresh())->get(route('context-bases.show', $base))->assertOk();
+    $this->actingAs($member)->delete(route('context-bases.destroy', $base))->assertForbidden();
+
+    $outsider = User::factory()->create();
+    $this->actingAs($outsider)->get(route('context-bases.show', $base))->assertForbidden();
 });

@@ -19,6 +19,11 @@ class CurrentTeamController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.team.switched', ['team' => $team->name])]);
 
+        // A base of the previous team is not reachable from the new one.
+        if (str_contains(url()->previous(), '/context-bases/')) {
+            return to_route('context-bases.index');
+        }
+
         return back();
     }
 }

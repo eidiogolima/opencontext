@@ -32,7 +32,7 @@ class SeedSampleContextCommand extends Command
         $created = 0;
 
         foreach ($this->samples() as $sample) {
-            if (ContextBase::query()->where('user_id', $user->id)->where('name', $sample['name'])->exists()) {
+            if (ContextBase::query()->accessibleTo($user)->where('name', $sample['name'])->exists()) {
                 $this->line("Skipped (already exists): {$sample['name']}");
 
                 continue;

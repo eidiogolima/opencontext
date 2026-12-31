@@ -16,7 +16,7 @@ class ContextApiController extends Controller
     public function bases(Request $request): JsonResponse
     {
         $bases = ContextBase::query()
-            ->where('user_id', $request->user()->id)
+            ->accessibleTo($request->user())
             ->withCount(['chunks'])
             ->orderBy('name')
             ->get();
@@ -33,7 +33,7 @@ class ContextApiController extends Controller
 
     public function documents(Request $request, int $base): JsonResponse
     {
-        $contextBase = ContextBase::query()->where('user_id', $request->user()->id)->findOrFail($base);
+        $contextBase = ContextBase::query()->accessibleTo($request->user())->findOrFail($base);
 
         $documents = $contextBase->contextNodes()
             ->where('type', '!=', ContextNodeType::Folder->value)
@@ -65,7 +65,7 @@ class ContextApiController extends Controller
         $base = null;
 
         if (isset($data['base_id'])) {
-            $base = ContextBase::query()->where('user_id', $request->user()->id)->find($data['base_id']);
+            $base = ContextBase::query()->accessibleTo($request->user())->find($data['base_id']);
 
             abort_if($base === null, 404, 'Context base not found.');
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Actions\Teams\CreatePersonalTeamAction;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -92,6 +93,27 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function currentTeam(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'current_team_id');
+    }
+
+    /**
+     * Id of the team the user is working in. Falls back to the first team the
+     * user belongs to, and creates a personal team when there is none.
+     */
+    public function activeTeamId(): int
+    {
+        if ($this->current_team_id !== null && TeamMembership::query()->where('team_id', $this->current_team_id)->where('user_id', $this->id)->exists()) {
+            return $this->current_team_id;
+        }
+
+        $teamId = TeamMembership::query()->where('user_id', $this->id)->orderBy('id')->value('team_id');
+
+        if ($teamId === null) {
+            $teamId = app(CreatePersonalTeamAction::class)->handle($this)->id;
+        } else {
+            $this->forceFill(['current_team_id' => $teamId])->save();
+        }
+
+        return (int) $teamId;
     }
 
     public function isAdmin(): bool

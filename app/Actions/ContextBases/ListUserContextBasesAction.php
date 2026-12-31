@@ -16,7 +16,7 @@ class ListUserContextBasesAction
     public function handle(User $user, int $perPage = 12): LengthAwarePaginator
     {
         return ContextBase::query()
-            ->where('user_id', $user->id)
+            ->accessibleTo($user)
             ->latest('id')
             ->paginate($perPage)
             ->withQueryString();

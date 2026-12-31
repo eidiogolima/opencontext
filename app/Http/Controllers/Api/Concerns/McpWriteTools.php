@@ -86,13 +86,13 @@ trait McpWriteTools
 
     private function ownedBase(User $user, mixed $id): ?ContextBase
     {
-        return ContextBase::query()->where('user_id', $user->id)->find((int) $id);
+        return ContextBase::query()->accessibleTo($user)->find((int) $id);
     }
 
     private function ownedNode(User $user, mixed $id): ?ContextNode
     {
         return ContextNode::query()
-            ->whereIn('context_base_id', ContextBase::query()->where('user_id', $user->id)->select('id'))
+            ->whereIn('context_base_id', ContextBase::query()->accessibleTo($user)->select('id'))
             ->find((int) $id);
     }
 

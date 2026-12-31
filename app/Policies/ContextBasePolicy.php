@@ -19,18 +19,33 @@ class ContextBasePolicy
         return true;
     }
 
+    /**
+     * Bases belong to a team: every member of the team can read and edit them.
+     */
     public function view(User $authenticatedUser, ContextBase $contextBase): bool
     {
-        return $contextBase->user_id === $authenticatedUser->id;
+        return $this->isMember($authenticatedUser, $contextBase);
     }
 
     public function update(User $authenticatedUser, ContextBase $contextBase): bool
     {
-        return $contextBase->user_id === $authenticatedUser->id;
+        return $this->isMember($authenticatedUser, $contextBase);
     }
 
+    /**
+     * Only the creator or a team owner/admin can delete a base.
+     */
     public function delete(User $authenticatedUser, ContextBase $contextBase): bool
     {
-        return $contextBase->user_id === $authenticatedUser->id;
+        if ($contextBase->user_id === $authenticatedUser->id && $this->isMember($authenticatedUser, $contextBase)) {
+            return true;
+        }
+
+        return $contextBase->team?->roleOf($authenticatedUser)?->canManageMembers() ?? false;
+    }
+
+    private function isMember(User $user, ContextBase $contextBase): bool
+    {
+        return $contextBase->team?->roleOf($user) !== null;
     }
 }

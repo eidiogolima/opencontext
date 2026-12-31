@@ -21,6 +21,7 @@ class ContextBaseFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'team_id' => fn (array $attributes): int => User::query()->findOrFail($attributes['user_id'])->activeTeamId(),
             'name' => fake()->words(2, true),
             'description' => fake()->sentence(),
             'color' => fake()->randomElement(ContextBaseColor::values()),

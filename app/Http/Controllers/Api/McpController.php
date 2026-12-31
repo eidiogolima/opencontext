@@ -203,7 +203,7 @@ class McpController extends Controller
         $base = null;
 
         if (isset($args['base_id'])) {
-            $base = ContextBase::query()->where('user_id', $user->id)->find((int) $args['base_id']);
+            $base = ContextBase::query()->accessibleTo($user)->find((int) $args['base_id']);
 
             if ($base === null) {
                 return $this->toolError('Context base not found.');
@@ -232,7 +232,7 @@ class McpController extends Controller
      */
     private function listBasesTool(User $user): array
     {
-        $bases = ContextBase::query()->where('user_id', $user->id)->orderBy('name')->get(['id', 'name', 'description']);
+        $bases = ContextBase::query()->accessibleTo($user)->orderBy('name')->get(['id', 'name', 'description']);
 
         if ($bases->isEmpty()) {
             return $this->toolText('The user has no context bases yet.');
@@ -247,7 +247,7 @@ class McpController extends Controller
      */
     private function listDocumentsTool(User $user, array $args): array
     {
-        $base = ContextBase::query()->where('user_id', $user->id)->find((int) ($args['base_id'] ?? 0));
+        $base = ContextBase::query()->accessibleTo($user)->find((int) ($args['base_id'] ?? 0));
 
         if ($base === null) {
             return $this->toolError('Context base not found.');
@@ -272,7 +272,7 @@ class McpController extends Controller
     private function readDocumentTool(User $user, array $args): array
     {
         $node = ContextNode::query()
-            ->whereIn('context_base_id', ContextBase::query()->where('user_id', $user->id)->select('id'))
+            ->whereIn('context_base_id', ContextBase::query()->accessibleTo($user)->select('id'))
             ->where('type', '!=', ContextNodeType::Folder->value)
             ->find((int) ($args['document_id'] ?? 0));
 

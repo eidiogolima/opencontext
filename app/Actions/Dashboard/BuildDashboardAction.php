@@ -55,7 +55,7 @@ class BuildDashboardAction
             ->count();
 
         $nodes = ContextNode::query()
-            ->whereIn('context_base_id', ContextBase::query()->where('user_id', $user->id)->select('id'))
+            ->whereIn('context_base_id', ContextBase::query()->accessibleTo($user)->select('id'))
             ->where('type', '!=', ContextNodeType::Folder->value);
 
         $statusCounts = (clone $nodes)->selectRaw('index_status, COUNT(*) as total')->groupBy('index_status')->pluck('total', 'index_status');
@@ -92,7 +92,7 @@ class BuildDashboardAction
             'sources' => $this->sources($user),
             'activity' => $this->activity($user),
             'totals' => [
-                'bases' => ContextBase::query()->where('user_id', $user->id)->count(),
+                'bases' => ContextBase::query()->accessibleTo($user)->count(),
                 'tokens' => ApiToken::query()->where('user_id', $user->id)->count(),
             ],
         ];
@@ -110,7 +110,7 @@ class BuildDashboardAction
         for ($i = 6; $i >= 0; $i--) {
             $end = $today->copy()->subDays($i)->endOfDay();
             $bars[] = ContextNode::query()
-                ->whereIn('context_base_id', ContextBase::query()->where('user_id', $user->id)->select('id'))
+                ->whereIn('context_base_id', ContextBase::query()->accessibleTo($user)->select('id'))
                 ->where('type', '!=', ContextNodeType::Folder->value)
                 ->where('created_at', '<=', $end)
                 ->count();
@@ -147,7 +147,7 @@ class BuildDashboardAction
     private function sources(User $user): array
     {
         $bases = ContextBase::query()
-            ->where('user_id', $user->id)
+            ->accessibleTo($user)
             ->withCount([
                 'contextNodes as documents_count' => fn ($query) => $query->where('type', '!=', ContextNodeType::Folder->value),
                 'contextNodes as failed_count' => fn ($query) => $query->where('index_status', 'failed'),
